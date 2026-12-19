@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPTUS VoiceConnect</title>
+<style>
+:root{
+  --bg:#0b0f14; --bg2:#111823; --bg3:#18222f; --panel:#141d29; --border:#233243;
+  --text:#dce7f2; --muted:#8aa0b5; --accent:#14b8a6; --accent2:#0ea5e9; --accentGrad:linear-gradient(90deg,#14b8a6,#0ea5e9);
+  --danger:#dc2626; --warn:#f59e0b; --ok:#22c55e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:14px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:16px;padding:0 20px;height:56px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;letter-spacing:.5px}
+.logo .dot{width:14px;height:14px;border-radius:4px;background:var(--accentGrad)}
+.logo span{background:var(--accentGrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.api-bar{display:flex;align-items:center;gap:8px;margin-left:auto}
+.api-bar label{color:var(--muted);font-size:12px}
+input,select,textarea,button{font-family:inherit;font-size:13px;color:var(--text)}
+input[type=text],input[type=email],input[type=time],input[type=date],select,textarea{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:80px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+button{cursor:pointer;border:none;border-radius:6px;padding:8px 14px;background:var(--accentGrad);color:#06131a;font-weight:600}
+button:hover{filter:brightness(1.15)}
+button.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+button.danger{background:var(--danger);color:#fff}
+button.sm{padding:4px 9px;font-size:12px}
+button.warn{background:var(--warn);color:#1a1200}
+#layout{flex:1;display:flex;min-height:0}
+nav{width:210px;background:var(--bg2);border-right:1px solid var(--border);padding:12px 0;display:flex;flex-direction:column;gap:2px;flex-shrink:0;overflow-y:auto}
+nav .tab{padding:10px 18px;cursor:pointer;color:var(--muted);border-left:3px solid transparent;white-space:nowrap}
+nav .tab:hover{background:var(--bg3);color:var(--text)}
+nav .tab.active{color:var(--text);border-left-color:var(--accent);background:var(--bg3)}
+nav .spacer{flex:1}
+#estop-mini{margin:0 14px;padding:10px;border-radius:8px;background:var(--danger);color:#fff;text-align:center;font-weight:700;cursor:pointer;border:none;display:none}
+main{flex:1;overflow-y:auto;padding:22px 26px}
+.view{display:none}
+.view.active{display:block}
+h2{font-size:20px;margin-bottom:16px}
+h3{font-size:15px;margin-bottom:10px;color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
+.grid{display:grid;gap:14px}
+.cards-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.stat .num{font-size:28px;font-weight:700;background:var(--accentGrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .lbl{color:var(--muted);font-size:12px;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+.two-col{grid-template-columns:1fr 1fr}
+.three-col{grid-template-columns:1fr 1fr 1fr}
+table{width:100%;border-collapse:collapse}
+th{color:var(--muted);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:8px;border-bottom:1px solid var(--border)}
+td{padding:8px;border-bottom:1px solid rgba(35,50,67,.5);vertical-align:top}
+tr:hover td{background:rgba(20,184,166,.04)}
+.empty{color:var(--muted);padding:26px;text-align:center;font-style:italic}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.single{grid-template-columns:1fr}
+label.f{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.bar-chart{display:flex;align-items:flex-end;gap:14px;height:180px;padding:10px 4px 0;border-bottom:1px solid var(--border)}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar-col .bar{width:70%;background:var(--accentGrad);border-radius:5px 5px 0 0;min-height:3px;transition:height .4s}
+.bar-col .val{color:var(--text);font-size:12px;margin-bottom:4px}
+.bar-col .lbl{color:var(--muted);font-size:11px;margin-top:6px;word-break:break-word;text-align:center}
+.chat-box{display:flex;flex-direction:column;height:420px}
+.chat-log{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.msg{max-width:80%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:#0ea5e9;color:#04121f;border-bottom-right-radius:3px}
+.msg.bot{align-self:flex-start;background:var(--bg3);border:1px solid var(--border);border-bottom-left-radius:3px}
+.msg .meta{font-size:10px;color:var(--muted);margin-top:3px}
+.chat-input{display:flex;gap:8px;padding-top:10px}
+.toast-wrap{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:99}
+.toast{background:var(--bg3);border:1px solid var(--accent);border-left:4px solid var(--accent);padding:10px 16px;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.5);max-width:380px}
+.toast.err{border-color:var(--danger);border-left-color:var(--danger)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.pill.ok{background:rgba(34,197,94,.15);color:var(--ok)}
+.pill.warn{background:rgba(245,158,11,.15);color:var(--warn)}
+.pill.bad{background:rgba(220,38,38,.15);color:var(--danger)}
+.pill.info{background:rgba(14,165,233,.15);color:var(--accent2)}
+.big-red{width:100%;padding:22px;font-size:18px;border-radius:12px;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;font-weight:800;letter-spacing:1px;box-shadow:0 0 30px rgba(220,38,38,.35)}
+.big-red:active{transform:scale(.98)}
+.agent-item{padding:10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.agent-item:hover,.agent-item.sel{background:var(--bg3);border-color:var(--accent)}
+footer{padding:10px 20px;background:var(--bg2);border-top:1px solid var(--border);color:var(--muted);font-size:12px;text-align:center;flex-shrink:0}
+footer a{color:var(--accent);text-decoration:none}
+.mt{margin-top:14px}.mb{margin-bottom:14px}
+.hidden{display:none!important}
+select.voice option{font-family:ui-monospace,monospace}
+input[type=file]{color:var(--muted)}
+.help{color:var(--muted);font-size:11px;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="vcGate" style="position:fixed;inset:0;z-index:99999;background:#0b1220;
+display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+  <div style="font-size:20px;font-weight:700;color:#e8eefc;">OPTUS VoiceConnect</div>
+  <div style="color:#8ea3c4;font-size:13px;">Enter your access code to open the dashboard</div>
+  <input id="vcCode" type="password" placeholder="Access code" autocomplete="off"
+   style="padding:10px 14px;border-radius:8px;border:1px solid #2a3a55;background:#111a2c;color:#e8eefc;font-size:15px;width:240px;">
+  <button id="vcGo" style="padding:10px 22px;border-radius:8px;border:none;background:#1a8caf;color:#fff;font-weight:600;cursor:pointer;">Unlock</button>
+  <div id="vcErr" style="color:#e5735f;font-size:12px;min-height:16px;"></div>
+</div>
+<script>
+(async () => {
+  if (sessionStorage.getItem('vcOk') === '1') { document.getElementById('vcGate').remove(); return; }
+  const go = async () => {
+    const v = document.getElementById('vcCode').value.trim();
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+    const hex = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2,'0')).join('');
+    if (hex === '1a665f46f42681be73d018e433d41d5fd6777657286f0010c87e04409bf5343a') {
+      sessionStorage.setItem('vcOk','1');
+      document.getElementById('vcGate').remove();
+    } else { document.getElementById('vcErr').textContent = 'Wrong code — try again.'; }
+  };
+  document.getElementById('vcGo').onclick = go;
+  document.getElementById('vcCode').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+})();
+</script>
+
+<header>
+  <div class="logo"><div class="dot"></div><div>OPTUS <span>VoiceConnect</span></div></div>
+  <div class="api-bar">
+    <label for="apiBase">API Base</label>
+    <input type="text" id="apiBase" value="http://localhost:8120" style="width:240px">
+    <button class="sm ghost" onclick="pingHealth()">Connect</button>
+    <span id="healthPill" class="pill info">unknown</span>
+  </div>
+</header>
+<div id="layout">
+  <nav id="nav">
+    <div class="tab active" data-view="overview">📊 Overview</div>
+    <div class="tab" data-view="agents">🤖 Agents</div>
+    <div class="tab" data-view="testchat">💬 Live Test Chat</div>
+    <div class="tab" data-view="contacts">📇 Contacts</div>
+    <div class="tab" data-view="campaigns">📣 Campaigns</div>
+    <div class="tab" data-view="calls">📞 Call History</div>
+    <div class="tab" data-view="appointments">📅 Appointments</div>
+    <div class="tab" data-view="settings">⚙️ Settings</div>
+    <div class="spacer"></div>
+    <button id="estop-mini" onclick="toggleEmergency(true)">■ EMERGENCY STOP</button>
+  </nav>
+  <main id="main">
+
+  <!-- ===== OVERVIEW ===== -->
+  <section class="view active" id="view-overview">
+    <h2>Overview &amp; Analytics</h2>
+    <div class="grid cards-grid mb" id="statCards"></div>
+    <div class="card">
+      <h3>Call Outcomes</h3>
+      <div id="outcomesChart"><div class="empty">No outcome data yet.</div></div>
+    </div>
+  </section>
+
+  <!-- ===== AGENTS ===== -->
+  <section class="view" id="view-agents">
+    <h2>Agents</h2>
+    <div class="grid two-col">
+      <div class="card">
+        <h3>Agent List</h3>
+        <div id="agentList"><div class="empty">Loading…</div></div>
+      </div>
+      <div class="card">
+        <h3 id="agentFormTitle">Create Agent</h3>
+        <input type="hidden" id="agEditId">
+        <div class="form-row"><div><label class="f">Name</label><input type="text" id="agName" placeholder="Agent name"></div>
+        <div><label class="f">Voice (Kokoro)</label><select class="voice" id="agVoice">
+          <option value="af_heart">af_heart</option><option value="af_bella">af_bella</option>
+          <option value="af_nicole">af_nicole</option><option value="am_adam">am_adam</option>
+          <option value="am_michael">am_michael</option>
+        </select></div></div>
+        <div class="form-row"><div><label class="f">Model</label><input type="text" id="agModel" placeholder="e.g. gpt-4o-mini"></div>
+        <div><label class="f">Greeting</label><input type="text" id="agGreeting" placeholder="Hello, this is …"></div></div>
+        <div class="form-row single"><label class="f">System Prompt</label><textarea id="agPrompt" placeholder="You are a friendly receptionist…"></textarea></div>
+        <div class="form-row single"><label class="f">Knowledge Base</label><textarea id="agKnowledge" placeholder="Practice knowledge, FAQs, business info…" style="min-height:120px"></textarea></div>
+        <div class="row">
+          <button onclick="saveAgent()">Save Agent</button>
+          <button class="ghost" onclick="resetAgentForm()">Clear</button>
+          <span id="agKnowledgeHint" class="help"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LIVE TEST CHAT ===== -->
+  <section class="view" id="view-testchat">
+    <h2>Live Test Chat</h2>
+    <div class="grid two-col">
+      <div class="card">
+        <h3>Pick an Agent</h3>
+        <div id="chatAgentList"><div class="empty">No agents — create one first.</div></div>
+      </div>
+      <div class="card">
+        <h3 id="chatTitle">Chat</h3>
+        <div class="chat-box">
+          <div class="chat-log" id="chatLog"><div class="empty">Select an agent to start chatting.</div></div>
+          <div class="chat-input">
+            <input type="text" id="chatMsg" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat()">
+            <button onclick="sendChat()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACTS ===== -->
+  <section class="view" id="view-contacts">
+    <h2>Contacts</h2>
+    <div class="grid two-col mb">
+      <div class="card">
+        <h3>Add Contact</h3>
+        <div class="form-row"><div><label class="f">Practice</label><input type="text" id="cPractice"></div>
+        <div><label class="f">Name</label><input type="text" id="cName"></div></div>
+        <div class="form-row"><div><label class="f">Email</label><input type="text" id="cEmail"></div>
+        <div><label class="f">Phone</label><input type="text" id="cPhone"></div></div>
+        <div class="form-row single"><label class="f">Notes</label><input type="text" id="cNotes"></div>
+        <button onclick="addContact()">Add Contact</button>
+      </div>
+      <div class="card">
+        <h3>CSV Import</h3>
+        <p class="help mb">Header line required: <span class="mono">practice,name,email,phone,notes</span></p>
+        <textarea id="csvText" placeholder="practice,name,email,phone,notes&#10;Acme Dental,Jane,jane@acme.com,5551234567,note"></textarea>
+        <div class="row mt"><input type="file" id="csvFile" accept=".csv,text/csv"><button onclick="importCsv()">Import CSV</button></div>
+        <div id="csvResult" class="help mt"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row mb"><input type="text" id="contactSearch" placeholder="Search contacts…" style="max-width:340px" oninput="loadContacts()"><button class="ghost" onclick="loadContacts()">Search</button></div>
+      <div id="contactsTable"></div>
+    </div>
+  </section>
+
+  <!-- ===== CAMPAIGNS ===== -->
+  <section class="view" id="view-campaigns">
+    <h2>Campaigns</h2>
+    <div class="grid two-col mb">
+      <div class="card">
+        <h3>Create Campaign</h3>
+        <div class="form-row"><div><label class="f">Name</label><input type="text" id="campName"></div>
+        <div><label class="f">Type</label><input type="text" id="campType" placeholder="e.g. recall / outreach"></div></div>
+        <div class="form-row single"><label class="f">Agent</label><select id="campAgent"></select></div>
+        <button onclick="createCampaign()">Create Campaign</button>
+      </div>
+      <div class="card">
+        <h3>Campaigns</h3>
+        <div id="campaignList"><div class="empty">Loading…</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row mb">
+        <h3 style="margin:0" id="queueTitle">Queue</h3>
+        <button class="sm" onclick="fillQueue()">Fill Queue</button>
+        <button class="ghost sm" onclick="loadQueue()">Refresh Queue</button>
+      </div>
+      <div id="queueTable"><div class="empty">Select a campaign.</div></div>
+    </div>
+  </section>
+
+  <!-- ===== CALLS ===== -->
+  <section class="view" id="view-calls">
+    <h2>Call History</h2>
+    <div class="card mb">
+      <h3>Calls</h3>
+      <div id="callsTable"><div class="empty">Loading…</div></div>
+    </div>
+    <div class="card">
+      <h3>Transcript</h3>
+      <div class="row mb"><input type="text" id="trSession" placeholder="Session ID" style="max-width:340px"><button class="ghost" onclick="loadTranscript()">Load Transcript</button></div>
+      <div id="transcriptBox"><div class="empty">Enter a session ID to view its transcript.</div></div>
+    </div>
+  </section>
+
+  <!-- ===== APPOINTMENTS ===== -->
+  <section class="view" id="view-appointments">
+    <h2>Appointments</h2>
+    <div class="grid two-col mb">
+      <div class="card">
+        <h3>Book Appointment</h3>
+        <div class="form-row"><div><label class="f">Contact</label><select id="apptContact"></select></div>
+        <div><label class="f">Agent</label><select id="apptAgent"></select></div></div>
+        <div class="form-row"><div><label class="f">Day</label><input type="date" id="apptDay"></div>
+        <div><label class="f">Time</label><input type="time" id="apptTime"></div></div>
+        <div class="form-row single"><label class="f">Notes</label><input type="text" id="apptNotes"></div>
+        <button onclick="addAppointment()">Book</button>
+      </div>
+      <div class="card">
+        <h3>Upcoming</h3>
+        <div id="apptList"><div class="empty">Loading…</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS ===== -->
+  <section class="view" id="view-settings">
+    <h2>Settings</h2>
+    <div class="grid two-col mb">
+      <div class="card">
+        <h3>SIP Config (JSON)</h3>
+        <textarea id="sipConfig" class="mono" style="min-height:150px" placeholder='{"host":"sip.example.com","port":5060,"username":"…","password":"…"}'></textarea>
+        <div class="row mt"><button onclick="saveSetting('sip_config','sipConfig')">Save SIP Config</button>
+        <button class="ghost" onclick="loadSetting('sip_config','sipConfig')">Load</button></div>
+      </div>
+      <div class="card">
+        <h3>LLM Config (JSON)</h3>
+        <textarea id="llmConfig" class="mono" style="min-height:150px" placeholder='{"provider":"…","model":"…","api_key":"…"}'></textarea>
+        <div class="row mt"><button onclick="saveSetting('llm_config','llmConfig')">Save LLM Config</button>
+        <button class="ghost" onclick="loadSetting('llm_config','llmConfig')">Load</button></div>
+      </div>
+    </div>
+    <div class="grid two-col mb">
+      <div class="card">
+        <h3>Webhooks</h3>
+        <div class="form-row"><div><label class="f">URL</label><input type="text" id="whUrl" placeholder="https://…"></div>
+        <div><label class="f">Events (comma sep.)</label><input type="text" id="whEvents" placeholder="call.ended,appointment.booked"></div></div>
+        <div class="form-row single"><label class="f">Secret</label><input type="text" id="whSecret"></div>
+        <button onclick="addWebhook()">Add Webhook</button>
+        <div id="whList" class="mt"><div class="empty">Loading…</div></div>
+      </div>
+      <div class="card">
+        <h3>Cost Monitor</h3>
+        <div id="costsBox"><div class="empty">Loading…</div></div>
+        <h3 class="mt">Log Usage</h3>
+        <div class="form-row"><div><label class="f">Item</label><input type="text" id="usageItem" placeholder="twilio.minutes"></div>
+        <div><label class="f">Qty</label><input type="text" id="usageQty" placeholder="10"></div></div>
+        <div class="form-row"><div><label class="f">Unit</label><input type="text" id="usageUnit" placeholder="minute"></div>
+        <div><label class="f">Est. Cost</label><input type="text" id="usageCost" placeholder="1.40"></div></div>
+        <button onclick="logUsage()">Log Usage</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Emergency Stop</h3>
+      <div class="row mb"><span id="estopState" class="pill info">unknown</span><span class="help">State from <span class="mono">GET /health</span> → emergency_stop</span></div>
+      <button class="big-red" id="estopBtn" onclick="toggleEmergency()">■ EMERGENCY STOP — HALT ALL CALLS</button>
+      <p class="help mt">When engaged, click again to release.</p>
+    </div>
+  </section>
+
+  </main>
+</div>
+<footer>Powered by <a href="https://optus-technologies.com" target="_blank" rel="noopener">OPTUS Technologies</a> — https://optus-technologies.com</footer>
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+'use strict';
+let API = localStorage.getItem('vc_api') || 'http://localhost:8120';
+document.getElementById('apiBase').value = API;
+document.getElementById('apiBase').addEventListener('change', e=>{
+  API = e.target.value.replace(/\/+$/,'');
+  localStorage.setItem('vc_api',API);
+  pingHealth();
+});
+
+let state = { agents:[], selAgent:null, chatAgent:null, chatSession:null, selCampaign:null, emergency:false };
+
+/* ---------- helpers ---------- */
+function toast(msg, err){
+  const t=document.createElement('div');
+  t.className='toast'+(err?' err':''); t.textContent=msg;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>t.remove(),4200);
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function qs(sel){return document.querySelector(sel);}
+function api(p,opts){
+  return fetch(API+p, Object.assign({headers:{'Content-Type':'application/json'}},opts||{}))
+    .then(async r=>{ const t=await r.text(); let d; try{d=t?JSON.parse(t):null}catch(e){d=t}
+      if(!r.ok) throw new Error(typeof d==='object'&&d? (d.detail||JSON.stringify(d)) : ('HTTP '+r.status));
+      return d; });
+}
+function emptyBox(txt){return '<div class="empty">'+esc(txt)+'</div>';}
+function tableWrap(headers, rows){
+  if(!rows||!rows.length) return emptyBox('No data yet.');
+  return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+}
+
+/* ---------- navigation ---------- */
+document.querySelectorAll('#nav .tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('#nav .tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const v=t.dataset.view; document.getElementById('view-'+v).classList.add('active');
+    const loaders={overview:loadOverview,agents:loadAgents,testchat:renderChatAgents,contacts:loadContacts,
+      campaigns:()=>{loadAgents();loadCampaigns();loadQueue();},calls:loadCalls,
+      appointments:()=>{loadApptOptions();loadAppointments();},settings:loadSettingsView};
+    if(loaders[v]) loaders[v]();
+  });
+});
+
+/* ---------- health / emergency ---------- */
+async function pingHealth(){
+  try{
+    const h=await api('/health');
+    state.emergency=!!h.emergency_stop;
+    const pill=qs('#healthPill');
+    pill.className='pill '+(state.emergency?'bad':'ok');
+    pill.textContent=h.ok? (state.emergency?'emergency stop ON':'healthy — '+(h.model||h.llm||'')) : 'degraded';
+    qs('#estopState').className='pill '+(state.emergency?'bad':'ok');
+    qs('#estopState').textContent=state.emergency?'EMERGENCY STOP ENGAGED':'RUNNING';
+    qs('#estop-mini').style.display=state.emergency?'block':'none';
+    const btn=qs('#estopBtn');
+    btn.textContent=state.emergency?'▶ RELEASE EMERGENCY STOP':'■ EMERGENCY STOP — HALT ALL CALLS';
+    btn.style.background=state.emergency?'linear-gradient(180deg,#22c55e,#15803d)':'';
+  }catch(e){
+    const pill=qs('#healthPill'); pill.className='pill bad'; pill.textContent='offline';
+    toast('Cannot reach backend: '+e.message,true);
+  }
+}
+async function toggleEmergency(force){
+  const target=(force===true)?true:!state.emergency;
+  try{
+    await api('/emergency-stop?on='+target,{method:'POST'});
+    await pingHealth();
+    toast(target?'Emergency stop ENGAGED — all calling halted.':'Emergency stop released — calling resumed.');
+  }catch(e){toast('Emergency stop failed: '+e.message,true);}
+}
+
+/* ---------- overview ---------- */
+async function loadOverview(){
+  try{
+    const a=await api('/analytics');
+    const cards=[['Agents',a.agents],['Contacts',a.contacts],['Calls',a.calls],['Appointments',a.appointments],['Opt-outs',a.opt_outs],['Queued',a.queued]];
+    qs('#statCards').innerHTML=cards.map(c=>'<div class="card stat"><div class="num">'+esc(c[1]??0)+'</div><div class="lbl">'+c[0]+'</div></div>').join('');
+    const outcomes=a.outcomes||{};
+    const keys=Object.keys(outcomes);
+    if(!keys.length){qs('#outcomesChart').innerHTML=emptyBox('No outcome data yet.');}
+    else{
+      const max=Math.max(...keys.map(k=>+outcomes[k]||0),1);
+      qs('#outcomesChart').innerHTML='<div class="bar-chart">'+keys.map(k=>{
+        const v=+outcomes[k]||0, h=Math.round(v/max*100);
+        return '<div class="bar-col"><div class="val">'+v+'</div><div class="bar" style="height:'+h+'%"></div><div class="lbl">'+esc(k)+'</div></div>';
+      }).join('')+'</div>';
+    }
+  }catch(e){qs('#statCards').innerHTML=emptyBox('Analytics unavailable: '+esc(e.message));}
+}
+
+/* ---------- agents ---------- */
+async function loadAgents(){
+  try{
+    state.agents=await api('/agents');
+    renderAgentList();
+    fillAgentSelect('#campAgent',state.agents);
+    fillAgentSelect('#apptAgent',state.agents);
+    renderChatAgents();
+  }catch(e){qs('#agentList').innerHTML=emptyBox('Failed to load agents: '+esc(e.message));}
+}
+function renderAgentList(){
+  const box=qs('#agentList');
+  if(!state.agents.length){box.innerHTML=emptyBox('No agents yet. Create one →');return;}
+  box.innerHTML=state.agents.map(a=>
+    '<div class="agent-item" data-id="'+esc(a.id)+'"><b>'+esc(a.name)+'</b> <span class="pill info">'+esc(a.voice||'')+'</span> <span class="pill warn">'+esc(a.model||'')+'</span>'+
+    '<div class="help">'+esc((a.system_prompt||'').slice(0,90))+'</div></div>').join('');
+  box.querySelectorAll('.agent-item').forEach(el=>el.addEventListener('click',()=>editAgent(el.dataset.id)));
+}
+function fillAgentSelect(sel,list,selVal){
+  const el=qs(sel);
+  el.innerHTML=(list||[]).map(a=>'<option value="'+esc(a.id)+'"'+(a.id===selVal?' selected':'')+'>'+esc(a.name)+'</option>').join('')||'<option value="">—</option>';
+}
+function editAgent(id){
+  const a=state.agents.find(x=>String(x.id)===String(id)); if(!a)return;
+  qs('#agEditId').value=a.id; qs('#agFormTitle')&&0;
+  document.querySelector('#view-agents h3').textContent='Edit Agent — '+a.name;
+  qs('#agName').value=a.name||''; qs('#agVoice').value=a.voice||'af_heart';
+  qs('#agModel').value=a.model||''; qs('#agGreeting').value=a.greeting||'';
+  qs('#agPrompt').value=a.system_prompt||''; qs('#agKnowledge').value=a.knowledge||'';
+  qs('#agKnowledgeHint').textContent='Saving updates this agent via PUT /agents/'+a.id+'/knowledge';
+}
+function resetAgentForm(){
+  qs('#agEditId').value=''; document.querySelector('#view-agents h3').textContent='Create Agent';
+  ['agName','agModel','agGreeting','agPrompt','agKnowledge'].forEach(i=>qs('#'+i).value='');
+  qs('#agVoice').value='af_heart'; qs('#agKnowledgeHint').textContent='';
+}
+async function saveAgent(){
+  const body=JSON.stringify({name:qs('#agName').value,system_prompt:qs('#agPrompt').value,voice:qs('#agVoice').value,model:qs('#agModel').value,greeting:qs('#agGreeting').value,knowledge:qs('#agKnowledge').value});
+  const id=qs('#agEditId').value;
+  try{
+    if(id){
+      await api('/agents/'+encodeURIComponent(id),{method:'PUT',body});
+    }else{
+      const created=await api('/agents',{method:'POST',body});
+      if(created&&created.id) await api('/agents/'+encodeURIComponent(created.id)+'/knowledge',{method:'PUT',body:JSON.stringify({knowledge:qs('#agKnowledge').value})});
+    }
+    toast('Agent saved.'); resetAgentForm(); loadAgents();
+  }catch(e){toast('Save failed: '+e.message,true);}
+}
+
+/* ---------- live test chat ---------- */
+function renderChatAgents(){
+  const box=qs('#chatAgentList');
+  if(!state.agents.length){box.innerHTML=emptyBox('No agents — create one first.');return;}
+  box.innerHTML=state.agents.map(a=>'<div class="agent-item" data-id="'+esc(a.id)+'"><b>'+esc(a.name)+'</b><div class="help">'+esc(a.greeting||'')+'</div></div>').join('');
+  box.querySelectorAll('.agent-item').forEach(el=>el.addEventListener('click',()=>{
+    state.chatAgent=el.dataset.id; state.chatSession=null;
+    qs('#chatTitle').textContent='Chat — '+(state.agents.find(a=>String(a.id)===String(state.chatAgent))||{}).name;
+    qs('#chatLog').innerHTML=emptyBox('New session. Say hello!');
+  }));
+}
+async function sendChat(){
+  const msg=qs('#chatMsg').value.trim(); if(!msg) return;
+  if(!state.chatAgent){toast('Select an agent first.',true);return;}
+  const log=qs('#chatLog');
+  if(log.querySelector('.empty'))log.innerHTML='';
+  log.insertAdjacentHTML('beforeend','<div class="msg user">'+esc(msg)+'</div>');
+  log.scrollTop=log.scrollHeight;
+  qs('#chatMsg').value='';
+  try{
+    const body={agent_id:state.chatAgent,message:msg};
+    if(state.chatSession)body.session_id=state.chatSession;
+    const r=await api('/chat',{method:'POST',body:JSON.stringify(body)});
+    state.chatSession=r.session_id;
+    const tools=(r.tools_executed&&r.tools_executed.length)?'<div class="meta">🛠 tools: '+esc(r.tools_executed.join(', '))+'</div>':'<div class="meta">no tools executed</div>';
+    log.insertAdjacentHTML('beforeend','<div class="msg bot">'+esc(r.reply)+tools+'</div>');
+    log.scrollTop=log.scrollHeight;
+  }catch(e){
+    log.insertAdjacentHTML('beforeend','<div class="msg bot" style="border-color:var(--danger)">⚠ '+esc(e.message)+'</div>');
+    log.scrollTop=log.scrollHeight;
+  }
+}
+
+/* ---------- contacts ---------- */
+async function loadContacts(){
+  try{
+    const q=qs('#contactSearch').value.trim();
+    const list=await api('/contacts'+(q?('?q='+encodeURIComponent(q)):''));
+    const rows=(Array.isArray(list)?list:[]).map(c=>'<tr><td>'+esc(c.practice)+'</td><td>'+esc(c.name)+'</td><td>'+esc(c.email)+'</td><td class="mono">'+esc(c.phone)+'</td><td>'+esc(c.notes)+'</td></tr>');
+    qs('#contactsTable').innerHTML=tableWrap(['Practice','Name','Email','Phone','Notes'],rows);
+  }catch(e){qs('#contactsTable').innerHTML=emptyBox('Failed to load contacts: '+esc(e.message));}
+}
+async function addContact(){
+  try{
+    await api('/contacts',{method:'POST',body:JSON.stringify({practice:qs('#cPractice').value,name:qs('#cName').value,email:qs('#cEmail').value,phone:qs('#cPhone').value,notes:qs('#cNotes').value})});
+    toast('Contact added.'); ['cPractice','cName','cEmail','cPhone','cNotes'].forEach(i=>qs('#'+i).value='');
+    loadContacts(); loadApptOptions();
+  }catch(e){toast('Add failed: '+e.message,true);}
+}
+async function importCsv(){
+  let csv=qs('#csvText').value;
+  const f=qs('#csvFile').files[0];
+  if(f){csv=await f.text();}
+  if(!csv.trim()){toast('Provide CSV text or pick a file.',true);return;}
+  try{
+    const r=await api('/contacts/import',{method:'POST',body:JSON.stringify({csv})});
+    qs('#csvResult').textContent='Added: '+(r.added??'?')+' | Skipped duplicates: '+(r.skipped_duplicates??'?');
+    toast('Import done.'); loadContacts();
+  }catch(e){toast('Import failed: '+e.message,true);}
+}
+
+/* ---------- campaigns ---------- */
+async function loadCampaigns(){
+  try{
+    const list=await api('/campaigns');
+    const box=qs('#campaignList');
+    if(!Array.isArray(list)||!list.length){box.innerHTML=emptyBox('No campaigns yet.');return;}
+    box.innerHTML=list.map(c=>'<div class="agent-item" data-id="'+esc(c.id)+'"><b>'+esc(c.name)+'</b> <span class="pill info">'+esc(c.ctype||'')+'</span></div>').join('');
+    box.querySelectorAll('.agent-item').forEach(el=>el.addEventListener('click',()=>{
+      state.selCampaign=el.dataset.id;
+      qs('#queueTitle').textContent='Queue — campaign '+state.selCampaign;
+      loadQueue();
+    }));
+  }catch(e){qs('#campaignList').innerHTML=emptyBox('Failed to load campaigns: '+esc(e.message));}
+}
+async function createCampaign(){
+  if(!qs('#campAgent').value){toast('No agent available — create an agent first.',true);return;}
+  try{
+    await api('/campaigns',{method:'POST',body:JSON.stringify({name:qs('#campName').value,agent_id:qs('#campAgent').value,ctype:qs('#campType').value})});
+    toast('Campaign created.'); qs('#campName').value=''; qs('#campType').value='';
+    loadCampaigns(); loadOverview();
+  }catch(e){toast('Create failed: '+e.message,true);}
+}
+async function fillQueue(){
+  if(!state.selCampaign){toast('Select a campaign first.',true);return;}
+  try{
+    const r=await api('/campaigns/'+encodeURIComponent(state.selCampaign)+'/queue',{method:'POST'});
+    toast('Queued: '+(r.queued??'?')+', skipped consent-blocked: '+(r.skipped_consent_blocked??'?'));
+    loadQueue();
+  }catch(e){toast('Fill queue failed: '+e.message,true);}
+}
+async function loadQueue(){
+  const box=qs('#queueTable');
+  if(!state.selCampaign){box.innerHTML=emptyBox('Select a campaign above.');return;}
+  try{
+    const rows=await api('/campaigns/'+encodeURIComponent(state.selCampaign)+'/queue');
+    if(!Array.isArray(rows)||!rows.length){box.innerHTML=emptyBox('Queue empty. Click Fill Queue.');return;}
+    box.innerHTML=tableWrap(['ID','Contact','Phone','Status/State','Outcome','Actions'],
+      rows.map(q=>'<tr><td>'+esc(q.id)+'</td><td>'+esc(q.name||q.contact||q.lead||'')+'</td><td class="mono">'+esc(q.phone)+'</td><td>'+esc(q.state||q.status||'')+'</td><td>'+esc(q.outcome||'—')+'</td>'+
+      '<td><button class="sm" onclick="queueOutcome(\''+esc(q.id)+'\',\'done\',this)">Done</button> '+
+      '<button class="sm warn" onclick="queueOutcome(\''+esc(q.id)+'\',\'no-answer\',this)">No answer</button> '+
+      '<button class="sm ghost" onclick="queueOutcome(\''+esc(q.id)+'\',\'callback\',this)">Callback</button> '+
+      '<button class="sm danger" onclick="queueOptOut(\''+esc(q.id)+'\',\''+esc(q.phone)+'\',this)">Opt-out</button></td></tr>'));
+  }catch(e){box.innerHTML=emptyBox('Failed to load queue: '+esc(e.message));}
+}
+async function queueOutcome(id,state,btn){
+  try{
+    await api('/queue/'+encodeURIComponent(id)+'/outcome',{method:'POST',body:JSON.stringify({state:state,outcome:state})});
+    toast('Outcome saved: '+state); loadQueue();
+  }catch(e){toast('Outcome failed: '+e.message,true);}
+}
+async function queueOptOut(id,phone){
+  try{
+    await api('/queue/'+encodeURIComponent(id)+'/outcome',{method:'POST',body:JSON.stringify({state:'done',outcome:'opt-out'})});
+  }catch(e){toast('Outcome failed: '+e.message,true);}
+  try{
+    await api('/consent/opt-out?phone='+encodeURIComponent(phone),{method:'POST'});
+    toast('Opt-out recorded for '+phone); loadQueue(); loadOverview();
+  }catch(e){toast('Opt-out failed: '+e.message,true);}
+}
+
+/* ---------- calls & transcripts ---------- */
+async function loadCalls(){
+  try{
+    const list=await api('/calls');
+    const rows=(Array.isArray(list)?list:[]).map(c=>'<tr><td>'+esc(c.id)+'</td><td>'+esc(c.direction)+'</td><td>'+esc(c.agent_id)+'</td><td>'+esc(c.lead)+'</td><td><span class="pill '+(c.status==='completed'||c.status==='done'?'ok':'warn')+'">'+esc(c.status)+'</span></td><td>'+esc(c.created_at||c.time||'')+'</td></tr>');
+    qs('#callsTable').innerHTML=tableWrap(['ID','Direction','Agent','Lead','Status','When'],rows);
+  }catch(e){qs('#callsTable').innerHTML=emptyBox('Failed to load calls: '+esc(e.message));}
+}
+async function loadTranscript(){
+  const sid=qs('#trSession').value.trim();
+  if(!sid){toast('Enter a session ID.',true);return;}
+  try{
+    const t=await api('/sessions/'+encodeURIComponent(sid)+'/transcript');
+    const box=qs('#transcriptBox');
+    if(!Array.isArray(t)||!t.length){box.innerHTML=emptyBox('No transcript for that session.');return;}
+    box.innerHTML='<table>'+t.map(m=>'<tr><td class="pill info">'+esc(m.role)+'</td><td>'+esc(m.content)+'</td><td class="help">'+esc(m.ts||'')+'</td></tr>').join('')+'</table>';
+  }catch(e){qs('#transcriptBox').innerHTML=emptyBox('Failed: '+esc(e.message));}
+}
+
+/* ---------- appointments ---------- */
+async function loadApptOptions(){
+  try{
+    const list=await api('/contacts');
+    fillAgentSelect('#apptContact',(Array.isArray(list)?list:[]).map(c=>({id:c.id,name:(c.name||'')+' ('+(c.phone||c.email||c.id)+')'})));
+  }catch(e){}
+}
+async function loadAppointments(){
+  try{
+    const list=await api('/appointments');
+    const rows=(Array.isArray(list)?list:[]).map(a=>'<tr><td>'+esc(a.day)+'</td><td>'+esc(a.time)+'</td><td>'+esc(a.contact_id)+'</td><td>'+esc(a.agent_id)+'</td><td>'+esc(a.notes||'')+'</td></tr>');
+    qs('#apptList').innerHTML=tableWrap(['Day','Time','Contact','Agent','Notes'],rows);
+  }catch(e){qs('#apptList').innerHTML=emptyBox('Failed: '+esc(e.message));}
+}
+async function addAppointment(){
+  try{
+    await api('/appointments',{method:'POST',body:JSON.stringify({contact_id:qs('#apptContact').value,agent_id:qs('#apptAgent').value,day:qs('#apptDay').value,time:qs('#apptTime').value,notes:qs('#apptNotes').value})});
+    toast('Appointment booked.'); loadAppointments();
+  }catch(e){toast('Booking failed: '+e.message,true);}
+}
+
+/* ---------- settings ---------- */
+async function loadSettingsView(){
+  loadSetting('sip_config','sipConfig'); loadSetting('llm_config','llmConfig');
+  loadWebhooks(); loadCosts(); pingHealth();
+}
+async function loadSetting(key,elId){
+  try{
+    const r=await api('/settings/'+encodeURIComponent(key));
+    const v=(r&&typeof r==='object')?(r.value??JSON.stringify(r)):(r||'');
+    qs('#'+elId).value=typeof v==='string'?v:JSON.stringify(v,null,2);
+  }catch(e){qs('#'+elId).value='';}
+}
+async function saveSetting(key,elId){
+  const raw=qs('#'+elId).value;
+  try{ JSON.parse(raw); }catch(e){ toast(key+' is not valid JSON: '+e.message,true); return; }
+  try{
+    await api('/settings/'+encodeURIComponent(key),{method:'PUT',body:JSON.stringify({value:raw})});
+    toast(key+' saved.');
+  }catch(e){toast('Save failed: '+e.message,true);}
+}
+async function addWebhook(){
+  try{
+    await api('/webhooks?url='+encodeURIComponent(qs('#whUrl').value)+'&events='+encodeURIComponent(qs('#whEvents').value)+'&secret='+encodeURIComponent(qs('#whSecret').value),{method:'POST'});
+    toast('Webhook added.'); loadWebhooks();
+  }catch(e){toast('Webhook failed: '+e.message,true);}
+}
+async function loadWebhooks(){
+  try{
+    const list=await api('/webhooks');
+    const rows=(Array.isArray(list)?list:[]).map(w=>'<tr><td class="mono">'+esc(w.url)+'</td><td>'+esc(w.events)+'</td><td>'+esc(w.secret?'••••':'')+'</td></tr>');
+    qs('#whList').innerHTML=tableWrap(['URL','Events','Secret'],rows);
+  }catch(e){qs('#whList').innerHTML=emptyBox('Failed: '+esc(e.message));}
+}
+async function loadCosts(){
+  try{
+    const r=await api('/costs');
+    const items=(r&&(r.items||r))||[];
+    let html=tableWrap(['Item','Qty','Unit','Est'],(Array.isArray(items)?items:[]).map(i=>'<tr><td>'+esc(i.item)+'</td><td>'+esc(i.qty)+'</td><td>'+esc(i.unit)+'</td><td>'+esc(i.est)+'</td></tr>'));
+    if(r&&r.total_est!=null) html+='<div class="row mt"><b>Total estimate: </b><span class="pill ok">'+esc(r.total_est)+'</span></div>';
+    qs('#costsBox').innerHTML=html;
+  }catch(e){qs('#costsBox').innerHTML=emptyBox('Failed: '+esc(e.message));}
+}
+async function logUsage(){
+  try{
+    await api('/usage?item='+encodeURIComponent(qs('#usageItem').value)+'&qty='+encodeURIComponent(qs('#usageQty').value)+'&unit='+encodeURIComponent(qs('#usageUnit').value)+'&est_cost='+encodeURIComponent(qs('#usageCost').value),{method:'POST'});
+    toast('Usage logged.'); loadCosts();
+  }catch(e){toast('Usage log failed: '+e.message,true);}
+}
+
+/* ---------- boot ---------- */
+pingHealth(); loadOverview();
+</script>
+</body>
+</html>
