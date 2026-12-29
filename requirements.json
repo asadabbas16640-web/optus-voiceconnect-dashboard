@@ -23,9 +23,9 @@
     {"id": "D-13", "repo": "backend", "title": "Webhook secret no longer transported in the query string (finding S2)", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "one-line client change ready; wire contract of the private backend unverified"},
     {"id": "D-14", "repo": "dashboard", "title": "Error recovery and automatic reconnection (UI layer)", "baseline": "ABSENT", "status": "PASS", "evidence": "test_health_reconnects_automatically, test_connection_loss_is_reported, test_error_box_then_recovery"},
     {"id": "D-15", "repo": "dashboard", "title": "Output escaping and injection safety", "baseline": "FAIL", "status": "PASS", "evidence": "test_contact_html_is_escaped, test_queue_row_cannot_inject_javascript"},
-    {"id": "D-16", "repo": "dashboard", "title": "Content-Security-Policy and transport hardening", "baseline": "ABSENT", "status": "PARTIAL", "evidence": "CSP meta added; HTTPS/same-origin deployment policy is an owner decision (finding S3)"},
+    {"id": "D-16", "repo": "dashboard", "title": "Content-Security-Policy and transport hardening", "baseline": "ABSENT", "status": "PARTIAL", "evidence": "CSP meta added; empty API base now means same-origin (test_blank_api_base_targets_the_same_origin); HTTPS policy remains an owner decision (S3)"},
     {"id": "D-17", "repo": "dashboard", "title": "Accessibility of controls", "baseline": "ABSENT", "status": "PARTIAL", "evidence": "role=tab + Enter/Space, aria-live status region, labelled inputs; no full WCAG audit"},
-    {"id": "D-18", "repo": "dashboard", "title": "Automated test coverage for the dashboard", "baseline": "ABSENT", "status": "PASS", "evidence": "29 tests, 29 pass (pytest -q)"},
+    {"id": "D-18", "repo": "dashboard", "title": "Automated test coverage for the dashboard", "baseline": "ABSENT", "status": "PASS", "evidence": "30 tests, 30 pass (pytest -q)"},
     {"id": "D-19", "repo": "dashboard", "title": "Latency measurement harness (cold, warm, P50/P95/P99)", "baseline": "ABSENT", "status": "PASS", "evidence": "tests/measure_latency.py, tests/latency_report.json"},
     {"id": "D-20", "repo": "dashboard", "title": "Resource measurement (JS heap, CPU task time, DOM)", "baseline": "ABSENT", "status": "PASS", "evidence": "CDP Performance.getMetrics in tests/measure_latency.py"},
 

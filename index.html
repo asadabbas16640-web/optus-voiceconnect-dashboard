@@ -401,10 +401,15 @@ function sha256Hex(msg){
 
 <script>
 'use strict';
-let API = localStorage.getItem('vc_api') || 'http://localhost:8120';
+/* An empty API base means "same origin", which is how the dashboard is expected to
+   be deployed (see finding S3). It must survive the falsy-empty check below. */
+let API = localStorage.getItem('vc_api');
+if (API === null) API = 'http://localhost:8120';
+API = API.trim().replace(/\/+$/,'');
 document.getElementById('apiBase').value = API;
+document.getElementById('apiBase').placeholder = 'blank = same origin';
 document.getElementById('apiBase').addEventListener('change', e=>{
-  API = e.target.value.replace(/\/+$/,'');
+  API = e.target.value.trim().replace(/\/+$/,'');
   localStorage.setItem('vc_api',API);
   pingHealth();
 });

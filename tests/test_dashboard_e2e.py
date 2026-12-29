@@ -456,6 +456,28 @@ def test_stub_implements_every_dashboard_endpoint():
     assert not missing, missing
 
 
+def test_blank_api_base_targets_the_same_origin(browser, static_site):
+    """An empty API base must mean same-origin, the expected deployment shape."""
+    ctx = browser.new_context()
+    ctx.add_init_script("sessionStorage.setItem('vcOk','1');localStorage.setItem('vc_api','');")
+    pg = ctx.new_page()
+    seen = []
+
+    def handler(route):
+        seen.append(route.request.url)
+        route.fulfill(status=200, content_type="application/json",
+                      body='{"ok":true,"emergency_stop":false,"model":"same-origin"}')
+
+    pg.route("**/health", handler)
+    pg.goto(f"{static_site}/index.html")
+    pg.wait_for_function(
+        "() => document.querySelector('#healthPill').textContent.includes('same-origin')", timeout=10000
+    )
+    assert any(url == f"{static_site}/health" for url in seen), seen
+    assert not any("localhost:8120" in url for url in seen), seen
+    ctx.close()
+
+
 # --------------------------------------------------------------------------
 # security: escaping / injection
 # --------------------------------------------------------------------------

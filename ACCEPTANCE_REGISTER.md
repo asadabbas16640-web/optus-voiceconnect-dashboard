@@ -65,7 +65,7 @@ Full per-requirement table with evidence: [`acceptance-score.md`](acceptance-sco
 | Dashboard views and CRUD (D-01…D-09) | 9 | 9 PASS | all driven end-to-end in Chromium |
 | API connectivity and auth (D-10…D-13) | 4 | 2 PASS, 1 PARTIAL, 1 BLOCKED | contract parity 28/28; server-side auth needs the backend |
 | Reliability, security, a11y (D-14…D-17) | 4 | 2 PASS, 2 PARTIAL | CSP/HTTPS policy and full WCAG audit outstanding |
-| Test and measurement infrastructure (D-18…D-20) | 3 | 3 PASS | 29 tests, latency and resource harnesses |
+| Test and measurement infrastructure (D-18…D-20) | 3 | 3 PASS | 30 tests, latency and resource harnesses |
 | Voice pipeline (B-02…B-09) | 8 | 0 | BLOCKED |
 | Google Meet (B-10) | 1 | 0 | BLOCKED |
 | Infrastructure and backend quality (B-01, B-11…B-15) | 6 | 0 | BLOCKED |
@@ -82,8 +82,9 @@ The first checkpoint delivered 12 defect fixes and a 27-test suite. This session
 | 4 | Contract parity test: every endpoint the UI calls is implemented by the server under test | `test_stub_implements_every_dashboard_endpoint` (28/28) |
 | 5 | Write-safe probe mode, so pointing the tool at the real backend cannot create or mutate records | `--allow-writes` defaults to off |
 | 6 | Unified cross-repository register with generated scoring; previous miscount corrected | `requirements.json`, `tools/score.py`, `acceptance-score.md` |
-| 7 | Test suite grown 27 → 29 | `pytest -q` |
-| 8 | Backend recovery inventory tool, read-only, ready to run the moment access is granted | `tools/recover_backend.py` — currently reports `404 Not Found` and infers nothing |
+| 7 | Test suite grown 27 → 30 | `pytest -q` |
+| 8 | Empty API base means same-origin, the deployment shape the real backend needs | `test_blank_api_base_targets_the_same_origin` |
+| 9 | Backend recovery inventory tool, read-only, ready to run the moment access is granted | `tools/recover_backend.py` — currently reports `404 Not Found` and infers nothing |
 
 The probe tool is the reconciliation instrument for requirement B-15. Once the backend is reachable:
 
@@ -100,12 +101,12 @@ record missing" and is reported for human review rather than silently passed.
 
 ```
 $ python3 -m pytest tests -q
-29 passed
+30 passed
 ```
 
 | Metric | Count |
 | --- | --- |
-| Passed | 29 |
+| Passed | 30 |
 | Failed | 0 |
 | Skipped | 0 |
 | Requirement-level BLOCKED | 17 |

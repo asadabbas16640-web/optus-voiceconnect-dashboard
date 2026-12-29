@@ -51,9 +51,9 @@ Register version 2, updated 2026-12-29.
 | D-13 | backend | Webhook secret no longer transported in the query string (finding S2) | BLOCKED | BLOCKED | one-line client change ready; wire contract of the private backend unverified |
 | D-14 | dashboard | Error recovery and automatic reconnection (UI layer) | ABSENT | PASS | test_health_reconnects_automatically, test_connection_loss_is_reported, test_error_box_then_recovery |
 | D-15 | dashboard | Output escaping and injection safety | FAIL | PASS | test_contact_html_is_escaped, test_queue_row_cannot_inject_javascript |
-| D-16 | dashboard | Content-Security-Policy and transport hardening | ABSENT | PARTIAL | CSP meta added; HTTPS/same-origin deployment policy is an owner decision (finding S3) |
+| D-16 | dashboard | Content-Security-Policy and transport hardening | ABSENT | PARTIAL | CSP meta added; empty API base now means same-origin (test_blank_api_base_targets_the_same_origin); HTTPS policy remains an owner decision (S3) |
 | D-17 | dashboard | Accessibility of controls | ABSENT | PARTIAL | role=tab + Enter/Space, aria-live status region, labelled inputs; no full WCAG audit |
-| D-18 | dashboard | Automated test coverage for the dashboard | ABSENT | PASS | 29 tests, 29 pass (pytest -q) |
+| D-18 | dashboard | Automated test coverage for the dashboard | ABSENT | PASS | 30 tests, 30 pass (pytest -q) |
 | D-19 | dashboard | Latency measurement harness (cold, warm, P50/P95/P99) | ABSENT | PASS | tests/measure_latency.py, tests/latency_report.json |
 | D-20 | dashboard | Resource measurement (JS heap, CPU task time, DOM) | ABSENT | PASS | CDP Performance.getMetrics in tests/measure_latency.py |
 | B-01 | backend | Repository access and recovery of prior Hermes/Codex work | BLOCKED | BLOCKED | GET /repos/.../optus-voiceconnect returns 404; git clone returns 'Repository not found' |
