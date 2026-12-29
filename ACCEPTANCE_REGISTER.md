@@ -83,6 +83,7 @@ The first checkpoint delivered 12 defect fixes and a 27-test suite. This session
 | 5 | Write-safe probe mode, so pointing the tool at the real backend cannot create or mutate records | `--allow-writes` defaults to off |
 | 6 | Unified cross-repository register with generated scoring; previous miscount corrected | `requirements.json`, `tools/score.py`, `acceptance-score.md` |
 | 7 | Test suite grown 27 → 29 | `pytest -q` |
+| 8 | Backend recovery inventory tool, read-only, ready to run the moment access is granted | `tools/recover_backend.py` — currently reports `404 Not Found` and infers nothing |
 
 The probe tool is the reconciliation instrument for requirement B-15. Once the backend is reachable:
 
