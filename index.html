@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OPTUS VoiceConnect</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src *; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2314b8a6'/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#0b0f14; --bg2:#111823; --bg3:#18222f; --panel:#141d29; --border:#233243;
@@ -95,18 +97,69 @@ input[type=file]{color:var(--muted)}
 display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
   <div style="font-size:20px;font-weight:700;color:#e8eefc;">OPTUS VoiceConnect</div>
   <div style="color:#8ea3c4;font-size:13px;">Enter your access code to open the dashboard</div>
-  <input id="vcCode" type="password" placeholder="Access code" autocomplete="off"
+  <input id="vcCode" type="password" aria-label="Access code" placeholder="Access code" autocomplete="off"
    style="padding:10px 14px;border-radius:8px;border:1px solid #2a3a55;background:#111a2c;color:#e8eefc;font-size:15px;width:240px;">
   <button id="vcGo" style="padding:10px 22px;border-radius:8px;border:none;background:#1a8caf;color:#fff;font-weight:600;cursor:pointer;">Unlock</button>
   <div id="vcErr" style="color:#e5735f;font-size:12px;min-height:16px;"></div>
 </div>
 <script>
+/* crypto.subtle is unavailable on non-secure origins (plain HTTP); fall back so the
+   gate still works instead of failing silently and locking the dashboard. */
+function sha256Hex(msg){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bytes=new TextEncoder().encode(msg);
+  const bitLen=bytes.length*8;
+  const buf=new Uint8Array((((bytes.length+9)+63)>>6)<<6);
+  buf.set(bytes); buf[bytes.length]=0x80;
+  const dv=new DataView(buf.buffer);
+  dv.setUint32(buf.length-8, Math.floor(bitLen/4294967296));
+  dv.setUint32(buf.length-4, bitLen>>>0);
+  const w=new Uint32Array(64);
+  const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let i=0;i<buf.length;i+=64){
+    for(let t=0;t<16;t++) w[t]=dv.getUint32(i+t*4);
+    for(let t=16;t<64;t++){
+      const s0=rotr(w[t-15],7)^rotr(w[t-15],18)^(w[t-15]>>>3);
+      const s1=rotr(w[t-2],17)^rotr(w[t-2],19)^(w[t-2]>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)>>>0;
+    }
+    let [a,b,c,d,e,f,g,h]=H;
+    for(let t=0;t<64;t++){
+      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      const t1=(h+S1+((e&f)^(~e&g))+K[t]+w[t])>>>0;
+      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      const t2=(S0+((a&b)^(a&c)^(b&c)))>>>0;
+      h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+    }
+    H=[(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,
+       (H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+  }
+  return H.map(x=>x.toString(16).padStart(8,'0')).join('');
+}
 (async () => {
   if (sessionStorage.getItem('vcOk') === '1') { document.getElementById('vcGate').remove(); return; }
   const go = async () => {
     const v = document.getElementById('vcCode').value.trim();
-    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
-    const hex = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2,'0')).join('');
+    let hex;
+    try {
+      if (window.crypto && window.crypto.subtle) {
+        const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+        hex = [...new Uint8Array(d)].map(b => b.toString(16).padStart(2,'0')).join('');
+      } else {
+        hex = sha256Hex(v);
+      }
+    } catch (e) {
+      document.getElementById('vcErr').textContent = 'Cannot verify code in this browser: ' + e.message;
+      return;
+    }
     if (hex === '1a665f46f42681be73d018e433d41d5fd6777657286f0010c87e04409bf5343a') {
       sessionStorage.setItem('vcOk','1');
       document.getElementById('vcGate').remove();
@@ -224,7 +277,7 @@ display:flex;align-items:center;justify-content:center;flex-direction:column;gap
       </div>
     </div>
     <div class="card">
-      <div class="row mb"><input type="text" id="contactSearch" placeholder="Search contacts…" style="max-width:340px" oninput="loadContacts()"><button class="ghost" onclick="loadContacts()">Search</button></div>
+      <div class="row mb"><input type="text" id="contactSearch" aria-label="Search contacts" placeholder="Search contacts…" style="max-width:340px" oninput="loadContacts()"><button class="ghost" onclick="loadContacts()">Search</button></div>
       <div id="contactsTable"></div>
     </div>
   </section>
@@ -326,6 +379,13 @@ display:flex;align-items:center;justify-content:center;flex-direction:column;gap
         <button onclick="logUsage()">Log Usage</button>
       </div>
     </div>
+    <div class="card mb">
+      <h3>API Access</h3>
+      <p class="help mb">Optional bearer token sent as <span class="mono">Authorization</span> on every API call. Kept in this tab only (sessionStorage), never written to disk.</p>
+      <div class="row"><input type="password" id="apiToken" placeholder="API token" autocomplete="off" style="max-width:420px">
+      <button id="apiTokenApply" onclick="saveApiToken()">Apply Token</button><button id="apiTokenClear" class="ghost" onclick="clearApiToken()">Clear</button>
+      <span id="tokenState" class="pill info">no token</span></div>
+    </div>
     <div class="card">
       <h3>Emergency Stop</h3>
       <div class="row mb"><span id="estopState" class="pill info">unknown</span><span class="help">State from <span class="mono">GET /health</span> → emergency_stop</span></div>
@@ -337,7 +397,7 @@ display:flex;align-items:center;justify-content:center;flex-direction:column;gap
   </main>
 </div>
 <footer>Powered by <a href="https://optus-technologies.com" target="_blank" rel="noopener">OPTUS Technologies</a> — https://optus-technologies.com</footer>
-<div class="toast-wrap" id="toasts"></div>
+<div class="toast-wrap" id="toasts" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -360,11 +420,38 @@ function toast(msg, err){
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function qs(sel){return document.querySelector(sel);}
-function api(p,opts){
-  return fetch(API+p, Object.assign({headers:{'Content-Type':'application/json'}},opts||{}))
-    .then(async r=>{ const t=await r.text(); let d; try{d=t?JSON.parse(t):null}catch(e){d=t}
+const API_TIMEOUT_MS=15000;
+function apiToken(){
+  try{return sessionStorage.getItem('vc_token')||'';}catch(e){return '';}
+}
+function authHeaders(base){
+  const h=Object.assign({},base||{});
+  const t=apiToken();
+  if(t) h['Authorization']='Bearer '+t;
+  return h;
+}
+async function api(p,opts){
+  opts=opts||{};
+  const send=async()=>{
+    const ctl=new AbortController();
+    const timer=setTimeout(()=>ctl.abort(),API_TIMEOUT_MS);
+    try{
+      const r=await fetch(API+p,{method:opts.method||'GET',body:opts.body,
+        headers:authHeaders(opts.body?{'Content-Type':'application/json'}:{}),signal:ctl.signal});
+      const t=await r.text(); let d; try{d=t?JSON.parse(t):null}catch(e){d=t}
       if(!r.ok) throw new Error(typeof d==='object'&&d? (d.detail||JSON.stringify(d)) : ('HTTP '+r.status));
-      return d; });
+      return d;
+    } finally { clearTimeout(timer); }
+  };
+  try{ return await send(); }
+  catch(e){
+    if((opts.method||'GET')==='GET'&&(e.name==='AbortError'||e instanceof TypeError)){
+      await new Promise(r=>setTimeout(r,400));
+      return send();
+    }
+    if(e.name==='AbortError') throw new Error('request timed out after '+(API_TIMEOUT_MS/1000)+'s');
+    throw e;
+  }
 }
 function emptyBox(txt){return '<div class="empty">'+esc(txt)+'</div>';}
 function tableWrap(headers, rows){
@@ -374,19 +461,34 @@ function tableWrap(headers, rows){
 
 /* ---------- navigation ---------- */
 document.querySelectorAll('#nav .tab').forEach(t=>{
-  t.addEventListener('click',()=>{
-    document.querySelectorAll('#nav .tab').forEach(x=>x.classList.remove('active'));
+  t.setAttribute('role','tab');
+  t.tabIndex=0;
+  const activate=()=>{
+    document.querySelectorAll('#nav .tab').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-selected','false');});
     document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
-    t.classList.add('active');
+    t.classList.add('active'); t.setAttribute('aria-selected','true');
     const v=t.dataset.view; document.getElementById('view-'+v).classList.add('active');
-    const loaders={overview:loadOverview,agents:loadAgents,testchat:renderChatAgents,contacts:loadContacts,
+    const loaders={overview:loadOverview,agents:loadAgents,testchat:loadAgents,contacts:loadContacts,
       campaigns:()=>{loadAgents();loadCampaigns();loadQueue();},calls:loadCalls,
-      appointments:()=>{loadApptOptions();loadAppointments();},settings:loadSettingsView};
+      appointments:()=>{loadAgents();loadApptOptions();loadAppointments();},settings:loadSettingsView};
     if(loaders[v]) loaders[v]();
+  };
+  t.addEventListener('click',activate);
+  t.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}
   });
 });
 
 /* ---------- health / emergency ---------- */
+let healthTimer=null, lastHealth=null;
+const HEALTH_POLL_MS=10000;
+function scheduleHealthPoll(){
+  clearTimeout(healthTimer);
+  healthTimer=setTimeout(()=>{
+    if(document.hidden){ scheduleHealthPoll(); return; }
+    pingHealth();
+  },HEALTH_POLL_MS);
+}
 async function pingHealth(){
   try{
     const h=await api('/health');
@@ -400,11 +502,18 @@ async function pingHealth(){
     const btn=qs('#estopBtn');
     btn.textContent=state.emergency?'▶ RELEASE EMERGENCY STOP':'■ EMERGENCY STOP — HALT ALL CALLS';
     btn.style.background=state.emergency?'linear-gradient(180deg,#22c55e,#15803d)':'';
+    if(lastHealth===false) toast('Backend reconnected.');
+    lastHealth=true;
   }catch(e){
     const pill=qs('#healthPill'); pill.className='pill bad'; pill.textContent='offline';
-    toast('Cannot reach backend: '+e.message,true);
+    if(lastHealth!==false) toast('Cannot reach backend: '+e.message,true);
+    lastHealth=false;
   }
+  scheduleHealthPoll();
 }
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden && lastHealth!==true) pingHealth();
+});
 async function toggleEmergency(force){
   const target=(force===true)?true:!state.emergency;
   try{
@@ -457,7 +566,7 @@ function fillAgentSelect(sel,list,selVal){
 }
 function editAgent(id){
   const a=state.agents.find(x=>String(x.id)===String(id)); if(!a)return;
-  qs('#agEditId').value=a.id; qs('#agFormTitle')&&0;
+  qs('#agEditId').value=a.id;
   document.querySelector('#view-agents h3').textContent='Edit Agent — '+a.name;
   qs('#agName').value=a.name||''; qs('#agVoice').value=a.voice||'af_heart';
   qs('#agModel').value=a.model||''; qs('#agGreeting').value=a.greeting||'';
@@ -472,12 +581,14 @@ function resetAgentForm(){
 async function saveAgent(){
   const body=JSON.stringify({name:qs('#agName').value,system_prompt:qs('#agPrompt').value,voice:qs('#agVoice').value,model:qs('#agModel').value,greeting:qs('#agGreeting').value,knowledge:qs('#agKnowledge').value});
   const id=qs('#agEditId').value;
+  const knowledge=qs('#agKnowledge').value;
   try{
     if(id){
       await api('/agents/'+encodeURIComponent(id),{method:'PUT',body});
+      await api('/agents/'+encodeURIComponent(id)+'/knowledge',{method:'PUT',body:JSON.stringify({knowledge})});
     }else{
       const created=await api('/agents',{method:'POST',body});
-      if(created&&created.id) await api('/agents/'+encodeURIComponent(created.id)+'/knowledge',{method:'PUT',body:JSON.stringify({knowledge:qs('#agKnowledge').value})});
+      if(created&&created.id) await api('/agents/'+encodeURIComponent(created.id)+'/knowledge',{method:'PUT',body:JSON.stringify({knowledge})});
     }
     toast('Agent saved.'); resetAgentForm(); loadAgents();
   }catch(e){toast('Save failed: '+e.message,true);}
@@ -581,17 +692,26 @@ async function loadQueue(){
     const rows=await api('/campaigns/'+encodeURIComponent(state.selCampaign)+'/queue');
     if(!Array.isArray(rows)||!rows.length){box.innerHTML=emptyBox('Queue empty. Click Fill Queue.');return;}
     box.innerHTML=tableWrap(['ID','Contact','Phone','Status/State','Outcome','Actions'],
-      rows.map(q=>'<tr><td>'+esc(q.id)+'</td><td>'+esc(q.name||q.contact||q.lead||'')+'</td><td class="mono">'+esc(q.phone)+'</td><td>'+esc(q.state||q.status||'')+'</td><td>'+esc(q.outcome||'—')+'</td>'+
-      '<td><button class="sm" onclick="queueOutcome(\''+esc(q.id)+'\',\'done\',this)">Done</button> '+
-      '<button class="sm warn" onclick="queueOutcome(\''+esc(q.id)+'\',\'no-answer\',this)">No answer</button> '+
-      '<button class="sm ghost" onclick="queueOutcome(\''+esc(q.id)+'\',\'callback\',this)">Callback</button> '+
-      '<button class="sm danger" onclick="queueOptOut(\''+esc(q.id)+'\',\''+esc(q.phone)+'\',this)">Opt-out</button></td></tr>'));
+      rows.map(q=>{
+        const id=esc(q.id), phone=esc(q.phone);
+        return '<tr><td>'+id+'</td><td>'+esc(q.name||q.contact||q.lead||'')+'</td><td class="mono">'+phone+'</td><td>'+esc(q.state||q.status||'')+'</td><td>'+esc(q.outcome||'—')+'</td>'+
+        '<td><button class="sm" data-act="outcome" data-state="done" data-id="'+id+'">Done</button> '+
+        '<button class="sm warn" data-act="outcome" data-state="no-answer" data-id="'+id+'">No answer</button> '+
+        '<button class="sm ghost" data-act="outcome" data-state="callback" data-id="'+id+'">Callback</button> '+
+        '<button class="sm danger" data-act="optout" data-id="'+id+'" data-phone="'+phone+'">Opt-out</button></td></tr>';
+      }));
+    box.querySelectorAll('button[data-act]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        if(btn.dataset.act==='optout') queueOptOut(btn.dataset.id,btn.dataset.phone);
+        else queueOutcome(btn.dataset.id,btn.dataset.state);
+      });
+    });
   }catch(e){box.innerHTML=emptyBox('Failed to load queue: '+esc(e.message));}
 }
-async function queueOutcome(id,state,btn){
+async function queueOutcome(id,outcomeState){
   try{
-    await api('/queue/'+encodeURIComponent(id)+'/outcome',{method:'POST',body:JSON.stringify({state:state,outcome:state})});
-    toast('Outcome saved: '+state); loadQueue();
+    await api('/queue/'+encodeURIComponent(id)+'/outcome',{method:'POST',body:JSON.stringify({state:outcomeState,outcome:outcomeState})});
+    toast('Outcome saved: '+outcomeState); loadQueue();
   }catch(e){toast('Outcome failed: '+e.message,true);}
 }
 async function queueOptOut(id,phone){
@@ -645,9 +765,27 @@ async function addAppointment(){
 }
 
 /* ---------- settings ---------- */
+function renderTokenState(){
+  const el=qs('#tokenState'); if(!el) return;
+  const t=apiToken();
+  el.className='pill '+(t?'ok':'info');
+  el.textContent=t?'token active':'no token';
+  qs('#apiToken').value='';
+  qs('#apiToken').placeholder=t?'•••••• (set)':'API token';
+}
+function saveApiToken(){
+  const v=qs('#apiToken').value.trim();
+  if(!v){toast('Enter a token first.',true);return;}
+  try{sessionStorage.setItem('vc_token',v);}catch(e){toast('Cannot store token: '+e.message,true);return;}
+  renderTokenState(); pingHealth(); toast('API token applied for this session.');
+}
+function clearApiToken(){
+  try{sessionStorage.removeItem('vc_token');}catch(e){}
+  renderTokenState(); pingHealth(); toast('API token cleared.');
+}
 async function loadSettingsView(){
   loadSetting('sip_config','sipConfig'); loadSetting('llm_config','llmConfig');
-  loadWebhooks(); loadCosts(); pingHealth();
+  loadWebhooks(); loadCosts(); renderTokenState(); pingHealth();
 }
 async function loadSetting(key,elId){
   try{

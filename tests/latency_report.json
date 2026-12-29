@@ -1,0 +1,163 @@
+[
+  {
+    "page": "/tmp/orig/index.html",
+    "flow": "overview",
+    "backend_delay_ms": 0,
+    "samples": 30,
+    "cold_start_ms": 32.4,
+    "p50_ms": 66.6,
+    "p95_ms": 67.1,
+    "p99_ms": 67.2,
+    "min_ms": 57.1,
+    "max_ms": 67.2,
+    "mean_ms": 66.3,
+    "stdev_ms": 1.7,
+    "browser_metrics": {
+      "js_heap_used_mb": 3.52,
+      "js_heap_total_mb": 5.89,
+      "dom_nodes": 1917,
+      "js_event_listeners": 57,
+      "task_duration_s": 0.32,
+      "layout_count": 33
+    },
+    "label": "before/overview/0ms"
+  },
+  {
+    "page": "/tmp/orig/index.html",
+    "flow": "overview",
+    "backend_delay_ms": 300,
+    "samples": 30,
+    "cold_start_ms": 25.7,
+    "p50_ms": 300.0,
+    "p95_ms": 313.2,
+    "p99_ms": 316.6,
+    "min_ms": 299.4,
+    "max_ms": 316.6,
+    "mean_ms": 301.3,
+    "stdev_ms": 3.9,
+    "browser_metrics": {
+      "js_heap_used_mb": 3.53,
+      "js_heap_total_mb": 5.89,
+      "dom_nodes": 1883,
+      "js_event_listeners": 57,
+      "task_duration_s": 0.367,
+      "layout_count": 33
+    },
+    "label": "before/overview/300ms"
+  },
+  {
+    "page": "/workspace/project/optus-voiceconnect-dashboard/index.html",
+    "flow": "overview",
+    "backend_delay_ms": 0,
+    "samples": 30,
+    "cold_start_ms": 31.7,
+    "p50_ms": 66.6,
+    "p95_ms": 67.6,
+    "p99_ms": 67.6,
+    "min_ms": 57.1,
+    "max_ms": 67.6,
+    "mean_ms": 66.3,
+    "stdev_ms": 1.8,
+    "browser_metrics": {
+      "js_heap_used_mb": 3.57,
+      "js_heap_total_mb": 5.89,
+      "dom_nodes": 1958,
+      "js_event_listeners": 68,
+      "task_duration_s": 0.315,
+      "layout_count": 33
+    },
+    "label": "after/overview/0ms"
+  },
+  {
+    "page": "/workspace/project/optus-voiceconnect-dashboard/index.html",
+    "flow": "overview",
+    "backend_delay_ms": 300,
+    "samples": 30,
+    "cold_start_ms": 25.7,
+    "p50_ms": 300.0,
+    "p95_ms": 316.3,
+    "p99_ms": 316.4,
+    "min_ms": 299.6,
+    "max_ms": 316.4,
+    "mean_ms": 301.3,
+    "stdev_ms": 4.2,
+    "browser_metrics": {
+      "js_heap_used_mb": 3.6,
+      "js_heap_total_mb": 5.89,
+      "dom_nodes": 1924,
+      "js_event_listeners": 68,
+      "task_duration_s": 0.385,
+      "layout_count": 33
+    },
+    "label": "after/overview/300ms"
+  },
+  {
+    "page": "/workspace/project/optus-voiceconnect-dashboard/index.html",
+    "flow": "chat",
+    "backend_delay_ms": 0,
+    "samples": 30,
+    "cold_start_ms": 53.4,
+    "p50_ms": 66.6,
+    "p95_ms": 67.3,
+    "p99_ms": 73.2,
+    "min_ms": 66.1,
+    "max_ms": 73.2,
+    "mean_ms": 66.9,
+    "stdev_ms": 1.2,
+    "browser_metrics": {
+      "js_heap_used_mb": 3.75,
+      "js_heap_total_mb": 7.14,
+      "dom_nodes": 1223,
+      "js_event_listeners": 70,
+      "task_duration_s": 0.488,
+      "layout_count": 161
+    },
+    "label": "after/chat/0ms"
+  },
+  {
+    "page": "/workspace/project/optus-voiceconnect-dashboard/index.html",
+    "flow": "chat",
+    "backend_delay_ms": 300,
+    "samples": 30,
+    "cold_start_ms": 55.6,
+    "p50_ms": 350.0,
+    "p95_ms": 351.4,
+    "p99_ms": 354.0,
+    "min_ms": 348.6,
+    "max_ms": 354.0,
+    "mean_ms": 350.1,
+    "stdev_ms": 0.8,
+    "browser_metrics": {
+      "js_heap_used_mb": 3.77,
+      "js_heap_total_mb": 5.39,
+      "dom_nodes": 1227,
+      "js_event_listeners": 70,
+      "task_duration_s": 0.567,
+      "layout_count": 162
+    },
+    "label": "after/chat/300ms"
+  },
+  {
+    "page": "/workspace/project/optus-voiceconnect-dashboard/index.html",
+    "flow": "chat",
+    "backend_delay_ms": 900,
+    "samples": 30,
+    "cold_start_ms": 53.7,
+    "p50_ms": 950.0,
+    "p95_ms": 955.4,
+    "p99_ms": 966.4,
+    "min_ms": 949.6,
+    "max_ms": 966.4,
+    "mean_ms": 950.7,
+    "stdev_ms": 3.1,
+    "browser_metrics": {
+      "js_heap_used_mb": 3.23,
+      "js_heap_total_mb": 4.64,
+      "dom_nodes": 1229,
+      "js_event_listeners": 70,
+      "task_duration_s": 0.752,
+      "layout_count": 163
+    },
+    "label": "after/chat/900ms"
+  }
+]
