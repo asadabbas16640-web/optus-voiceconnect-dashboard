@@ -12,6 +12,7 @@ import functools
 import json
 import os
 import statistics
+import sys
 import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -416,6 +417,43 @@ def test_api_token_is_attached_when_configured(page):
     page.click("#apiTokenClear")
     page.wait_for_timeout(600)
     assert "no token" in page.inner_text("#tokenState")
+
+
+def test_unauthorised_backend_is_reported_and_recoverable(page):
+    """A 401 must fail closed with an actionable message, then recover via a token."""
+    state = page.api_state
+    state.require_token = "synthetic-test-token"
+    page.reload()
+    page.wait_for_function(
+        "() => document.querySelector('#healthPill').textContent.includes('unauthorised')", timeout=15000
+    )
+    assert "API token" in page.inner_text("#toasts")
+    open_tab(page, "settings")
+    page.fill("#apiToken", "synthetic-test-token")
+    page.click("#apiTokenApply")
+    page.wait_for_function(
+        "() => document.querySelector('#healthPill').textContent.includes('healthy')", timeout=15000
+    )
+
+
+def test_stub_implements_every_dashboard_endpoint():
+    """Contract parity: every api(...) call in index.html must be served by the stub.
+
+    Run the same probe against the real backend once it is reachable:
+        python tools/contract.py probe --base-url https://<backend>
+    """
+    sys.path.insert(0, str(ROOT / "tools"))
+    import contract
+
+    endpoints = contract.extract_endpoints((ROOT / "index.html").read_text())
+    assert len(endpoints) >= 25, endpoints
+    server, _, api_url = stub_api.start()
+    try:
+        results = contract.probe(api_url, endpoints, allow_writes=True)
+    finally:
+        server.shutdown()
+    missing = [r for r in results if r["implemented"] is not True]
+    assert not missing, missing
 
 
 # --------------------------------------------------------------------------

@@ -1,0 +1,176 @@
+{
+  "source": "index.html",
+  "generated_by": "tools/contract.py",
+  "note": "Endpoints the dashboard calls. {id} marks a dynamic path segment.",
+  "endpoint_count": 28,
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/agents",
+      "dynamic": false,
+      "first_seen_line": 557
+    },
+    {
+      "method": "POST",
+      "path": "/agents",
+      "dynamic": false,
+      "first_seen_line": 599
+    },
+    {
+      "method": "PUT",
+      "path": "/agents/{id}",
+      "dynamic": true,
+      "first_seen_line": 596
+    },
+    {
+      "method": "PUT",
+      "path": "/agents/{id}/knowledge",
+      "dynamic": true,
+      "first_seen_line": 597
+    },
+    {
+      "method": "GET",
+      "path": "/analytics",
+      "dynamic": false,
+      "first_seen_line": 538
+    },
+    {
+      "method": "GET",
+      "path": "/appointments",
+      "dynamic": false,
+      "first_seen_line": 764
+    },
+    {
+      "method": "POST",
+      "path": "/appointments",
+      "dynamic": false,
+      "first_seen_line": 771
+    },
+    {
+      "method": "GET",
+      "path": "/calls",
+      "dynamic": false,
+      "first_seen_line": 739
+    },
+    {
+      "method": "GET",
+      "path": "/campaigns",
+      "dynamic": false,
+      "first_seen_line": 670
+    },
+    {
+      "method": "POST",
+      "path": "/campaigns",
+      "dynamic": false,
+      "first_seen_line": 684
+    },
+    {
+      "method": "GET",
+      "path": "/campaigns/{id}/queue",
+      "dynamic": true,
+      "first_seen_line": 701
+    },
+    {
+      "method": "POST",
+      "path": "/campaigns/{id}/queue",
+      "dynamic": true,
+      "first_seen_line": 692
+    },
+    {
+      "method": "POST",
+      "path": "/chat",
+      "dynamic": false,
+      "first_seen_line": 628
+    },
+    {
+      "method": "POST",
+      "path": "/consent/opt-out?phone={id}",
+      "dynamic": true,
+      "first_seen_line": 731
+    },
+    {
+      "method": "GET",
+      "path": "/contacts",
+      "dynamic": false,
+      "first_seen_line": 758
+    },
+    {
+      "method": "POST",
+      "path": "/contacts",
+      "dynamic": false,
+      "first_seen_line": 650
+    },
+    {
+      "method": "POST",
+      "path": "/contacts/import",
+      "dynamic": false,
+      "first_seen_line": 661
+    },
+    {
+      "method": "GET",
+      "path": "/contacts?q={id}",
+      "dynamic": true,
+      "first_seen_line": 643
+    },
+    {
+      "method": "GET",
+      "path": "/costs",
+      "dynamic": false,
+      "first_seen_line": 829
+    },
+    {
+      "method": "POST",
+      "path": "/emergency-stop?on={id}",
+      "dynamic": true,
+      "first_seen_line": 529
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "dynamic": false,
+      "first_seen_line": 497
+    },
+    {
+      "method": "POST",
+      "path": "/queue/{id}/outcome",
+      "dynamic": true,
+      "first_seen_line": 722
+    },
+    {
+      "method": "GET",
+      "path": "/sessions/{id}/transcript",
+      "dynamic": true,
+      "first_seen_line": 748
+    },
+    {
+      "method": "GET",
+      "path": "/settings/{id}",
+      "dynamic": true,
+      "first_seen_line": 801
+    },
+    {
+      "method": "PUT",
+      "path": "/settings/{id}",
+      "dynamic": true,
+      "first_seen_line": 810
+    },
+    {
+      "method": "POST",
+      "path": "/usage?item={id}&qty={id}&unit={id}&est_cost={id}",
+      "dynamic": true,
+      "first_seen_line": 838
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks",
+      "dynamic": false,
+      "first_seen_line": 822
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks?url={id}&events={id}&secret={id}",
+      "dynamic": true,
+      "first_seen_line": 816
+    }
+  ]
+}

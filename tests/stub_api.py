@@ -19,6 +19,13 @@ def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+def _find(rows: list[dict], row_id: str) -> dict:
+    for row in rows:
+        if row["id"] == row_id:
+            return row
+    raise KeyError(row_id)
+
+
 class StubState:
     def __init__(self) -> None:
         self.agents: list[dict] = []
@@ -33,6 +40,7 @@ class StubState:
         self.opt_outs: set[str] = set()
         self.sessions: dict[str, list[dict]] = {}
         self.emergency_stop = False
+        self.require_token: str | None = None
         self.requests: list[dict] = []
         self.faults: dict[str, int] = {}
         self.latency_ms = 0
@@ -114,6 +122,11 @@ class _Handler(BaseHTTPRequestHandler):
         st = self.state
         st.record(method, path, query, body, self.headers.get("Authorization"))
 
+        if st.require_token and not path.startswith("/__stub/"):
+            if self.headers.get("Authorization") != f"Bearer {st.require_token}":
+                self._send(401, {"detail": "missing or invalid token"})
+                return
+
         if st.latency_ms:
             time.sleep(st.latency_ms / 1000)
 
@@ -125,10 +138,14 @@ class _Handler(BaseHTTPRequestHandler):
         try:
             payload = self._route(method, path, query, body)
         except KeyError as exc:
-            self._send(404, {"detail": f"not found: {exc}"})
+            detail = f"no route: {exc}" if str(exc).startswith("/") else f"not found: {exc}"
+            self._send(404, {"detail": detail})
             return
         except ValueError as exc:
             self._send(400, {"detail": str(exc)})
+            return
+        except Exception as exc:  # keep the server alive for the rest of a probe
+            self._send(500, {"detail": f"stub error: {type(exc).__name__}: {exc}"})
             return
         self._send(200, payload)
 
@@ -185,11 +202,11 @@ class _Handler(BaseHTTPRequestHandler):
                 st.agents.append(agent)
                 return agent
         if len(parts) == 3 and parts[0] == "agents" and parts[2] == "knowledge" and method == "PUT":
-            agent = next(a for a in st.agents if a["id"] == parts[1])
+            agent = _find(st.agents, parts[1])
             agent["knowledge"] = (body or {}).get("knowledge", "")
             return agent
         if len(parts) == 2 and parts[0] == "agents" and method == "PUT":
-            agent = next(a for a in st.agents if a["id"] == parts[1])
+            agent = _find(st.agents, parts[1])
             agent.update({k: v for k, v in (body or {}).items() if k in agent and k != "knowledge"})
             return agent
 

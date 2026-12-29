@@ -439,7 +439,10 @@ async function api(p,opts){
       const r=await fetch(API+p,{method:opts.method||'GET',body:opts.body,
         headers:authHeaders(opts.body?{'Content-Type':'application/json'}:{}),signal:ctl.signal});
       const t=await r.text(); let d; try{d=t?JSON.parse(t):null}catch(e){d=t}
-      if(!r.ok) throw new Error(typeof d==='object'&&d? (d.detail||JSON.stringify(d)) : ('HTTP '+r.status));
+      if(!r.ok){
+        const err=new Error(typeof d==='object'&&d? (d.detail||JSON.stringify(d)) : ('HTTP '+r.status));
+        err.status=r.status; err.body=d; throw err;
+      }
       return d;
     } finally { clearTimeout(timer); }
   };
@@ -505,8 +508,14 @@ async function pingHealth(){
     if(lastHealth===false) toast('Backend reconnected.');
     lastHealth=true;
   }catch(e){
-    const pill=qs('#healthPill'); pill.className='pill bad'; pill.textContent='offline';
-    if(lastHealth!==false) toast('Cannot reach backend: '+e.message,true);
+    const pill=qs('#healthPill'); pill.className='pill bad';
+    const unauthorised=e.status===401||e.status===403;
+    pill.textContent=unauthorised?'unauthorised':'offline';
+    if(lastHealth!==false){
+      toast(unauthorised
+        ? 'Backend rejected the credentials ('+e.status+') — set an API token in Settings → API Access.'
+        : 'Cannot reach backend: '+e.message,true);
+    }
     lastHealth=false;
   }
   scheduleHealthPoll();
