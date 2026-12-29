@@ -1,48 +1,317 @@
 {
-  "version": 2,
+  "version": 3,
   "updated": "2026-12-29",
   "note": "Single requirements register across both repositories. Status values: PASS (verified with executed evidence), PARTIAL (verified only in one layer, or only a configuration surface), FAIL (present but broken), BLOCKED (cannot be assessed: code/credentials not available), ABSENT (requirement not implemented anywhere reachable).",
-  "scale": {"PASS": 1.0, "PARTIAL": 0.5, "FAIL": 0.0, "ABSENT": 0.0, "BLOCKED": 0.0},
+  "scale": {
+    "PASS": 1.0,
+    "PARTIAL": 0.5,
+    "FAIL": 0.0,
+    "ABSENT": 0.0,
+    "BLOCKED": 0.0
+  },
   "repositories": {
     "dashboard": "asadabbas16640-web/optus-voiceconnect-dashboard",
-    "backend": "asadabbas16640-web/optus-voiceconnect"
+    "backend": "asads046-cell/optus-voiceconnect"
   },
   "requirements": [
-    {"id": "D-01", "repo": "dashboard", "title": "Dashboard views and CRUD controls", "baseline": "PARTIAL", "status": "PASS", "evidence": "8 views exercised end-to-end by tests/test_dashboard_e2e.py"},
-    {"id": "D-02", "repo": "dashboard", "title": "Agent configuration persistence (voice, model, prompt, knowledge)", "baseline": "FAIL", "status": "PASS", "evidence": "test_agent_create_persists_knowledge, test_agent_edit_updates_knowledge (defect D1 fixed)"},
-    {"id": "D-03", "repo": "dashboard", "title": "Live test chat with session continuity", "baseline": "FAIL", "status": "PASS", "evidence": "test_chat_roundtrip_reuses_session, test_multiple_consecutive_conversations (defect D3 fixed)"},
-    {"id": "D-04", "repo": "dashboard", "title": "Contact management and CSV import", "baseline": "PASS", "status": "PASS", "evidence": "test_contact_add_and_search, test_csv_import_reports_counts"},
-    {"id": "D-05", "repo": "dashboard", "title": "Campaign queue, outcomes and consent opt-out", "baseline": "FAIL", "status": "PASS", "evidence": "test_campaign_queue_outcome_and_optout (defect D2 injection path fixed)"},
-    {"id": "D-06", "repo": "dashboard", "title": "Call history and transcript view", "baseline": "PASS", "status": "PASS", "evidence": "test_transcript_load"},
-    {"id": "D-07", "repo": "dashboard", "title": "Appointment booking UI", "baseline": "FAIL", "status": "PASS", "evidence": "test_appointment_booking (defect D4 fixed)"},
-    {"id": "D-08", "repo": "dashboard", "title": "Settings: SIP, LLM, webhooks, cost monitor", "baseline": "PASS", "status": "PASS", "evidence": "test_settings_roundtrip_and_json_validation, test_cost_monitor_totals"},
-    {"id": "D-09", "repo": "dashboard", "title": "Emergency stop control", "baseline": "PASS", "status": "PASS", "evidence": "test_emergency_stop_toggles"},
-    {"id": "D-10", "repo": "dashboard", "title": "API connectivity: every endpoint the UI calls is served", "baseline": "FAIL", "status": "PASS", "evidence": "test_stub_implements_every_dashboard_endpoint: 28/28 endpoints, contract/dashboard-api-contract.json"},
-    {"id": "D-11", "repo": "dashboard", "title": "Client-side authentication (bearer token, fail closed)", "baseline": "ABSENT", "status": "PARTIAL", "evidence": "test_api_token_is_attached_when_configured, test_unauthorised_backend_is_reported_and_recoverable; real backend auth scheme unverified"},
-    {"id": "D-12", "repo": "backend", "title": "Server-side authentication and authorization", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "backend repository not reachable"},
-    {"id": "D-13", "repo": "backend", "title": "Webhook secret no longer transported in the query string (finding S2)", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "one-line client change ready; wire contract of the private backend unverified"},
-    {"id": "D-14", "repo": "dashboard", "title": "Error recovery and automatic reconnection (UI layer)", "baseline": "ABSENT", "status": "PASS", "evidence": "test_health_reconnects_automatically, test_connection_loss_is_reported, test_error_box_then_recovery"},
-    {"id": "D-15", "repo": "dashboard", "title": "Output escaping and injection safety", "baseline": "FAIL", "status": "PASS", "evidence": "test_contact_html_is_escaped, test_queue_row_cannot_inject_javascript"},
-    {"id": "D-16", "repo": "dashboard", "title": "Content-Security-Policy and transport hardening", "baseline": "ABSENT", "status": "PARTIAL", "evidence": "CSP meta added; empty API base now means same-origin (test_blank_api_base_targets_the_same_origin); HTTPS policy remains an owner decision (S3)"},
-    {"id": "D-17", "repo": "dashboard", "title": "Accessibility of controls", "baseline": "ABSENT", "status": "PARTIAL", "evidence": "role=tab + Enter/Space, aria-live status region, labelled inputs; no full WCAG audit"},
-    {"id": "D-18", "repo": "dashboard", "title": "Automated test coverage for the dashboard", "baseline": "ABSENT", "status": "PASS", "evidence": "30 tests, 30 pass (pytest -q)"},
-    {"id": "D-19", "repo": "dashboard", "title": "Latency measurement harness (cold, warm, P50/P95/P99)", "baseline": "ABSENT", "status": "PASS", "evidence": "tests/measure_latency.py, tests/latency_report.json"},
-    {"id": "D-20", "repo": "dashboard", "title": "Resource measurement (JS heap, CPU task time, DOM)", "baseline": "ABSENT", "status": "PASS", "evidence": "CDP Performance.getMetrics in tests/measure_latency.py"},
-
-    {"id": "B-01", "repo": "backend", "title": "Repository access and recovery of prior Hermes/Codex work", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "GET /repos/.../optus-voiceconnect returns 404; git clone returns 'Repository not found'"},
-    {"id": "B-02", "repo": "backend", "title": "Streaming speech-to-text", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "no backend source available"},
-    {"id": "B-03", "repo": "backend", "title": "Streaming text-to-speech", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "no backend source available"},
-    {"id": "B-04", "repo": "backend", "title": "LLM turn generation and natural responses", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "no backend source available"},
-    {"id": "B-05", "repo": "backend", "title": "End-to-end voice response latency of 1-2.5 s", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "requires STT+LLM+TTS+media path; not measurable from this repository"},
-    {"id": "B-06", "repo": "backend", "title": "Barge-in and interruption handling", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "no audio pipeline available"},
-    {"id": "B-07", "repo": "backend", "title": "Server-side conversation context and memory", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "no backend source available"},
-    {"id": "B-08", "repo": "backend", "title": "Audio processing, voice activity detection, echo cancellation", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "no audio pipeline available"},
-    {"id": "B-09", "repo": "backend", "title": "Telephony/SIP media path", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "SIP is configured through the dashboard only; no server code available"},
-    {"id": "B-10", "repo": "backend", "title": "Google Meet join, listen and speak", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "no Meet integration code, no authorised test meeting, no credentials"},
-    {"id": "B-11", "repo": "backend", "title": "Oracle Cloud deployment compatibility", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "no IaC or deployment artefacts in either reachable repository"},
-    {"id": "B-12", "repo": "backend", "title": "Backend automated tests", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "no backend source available"},
-    {"id": "B-13", "repo": "backend", "title": "Backend security review (auth, secrets, dependency risk)", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "no backend source available"},
-    {"id": "B-14", "repo": "backend", "title": "Infrastructure cost and resource optimisation", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "cost monitor UI verified; no infrastructure data available"},
-    {"id": "B-15", "repo": "backend", "title": "Backend/dashboard contract reconciliation against the real API", "baseline": "BLOCKED", "status": "BLOCKED", "evidence": "tooling ready: python tools/contract.py probe --base-url <backend>"}
-  ]
+    {
+      "id": "D-01",
+      "repo": "dashboard",
+      "title": "Dashboard views and CRUD controls",
+      "baseline": "PARTIAL",
+      "status": "PASS",
+      "evidence": "8 views exercised end-to-end by tests/test_dashboard_e2e.py"
+    },
+    {
+      "id": "D-02",
+      "repo": "dashboard",
+      "title": "Agent configuration persistence (voice, model, prompt, knowledge)",
+      "baseline": "FAIL",
+      "status": "PASS",
+      "evidence": "test_agent_create_persists_knowledge, test_agent_edit_updates_knowledge (defect D1 fixed)"
+    },
+    {
+      "id": "D-03",
+      "repo": "dashboard",
+      "title": "Live test chat with session continuity",
+      "baseline": "FAIL",
+      "status": "PASS",
+      "evidence": "test_chat_roundtrip_reuses_session, test_multiple_consecutive_conversations (defect D3 fixed)"
+    },
+    {
+      "id": "D-04",
+      "repo": "dashboard",
+      "title": "Contact management and CSV import",
+      "baseline": "PASS",
+      "status": "PASS",
+      "evidence": "test_contact_add_and_search, test_csv_import_reports_counts"
+    },
+    {
+      "id": "D-05",
+      "repo": "dashboard",
+      "title": "Campaign queue, outcomes and consent opt-out",
+      "baseline": "FAIL",
+      "status": "PASS",
+      "evidence": "test_campaign_queue_outcome_and_optout (defect D2 injection path fixed)"
+    },
+    {
+      "id": "D-06",
+      "repo": "dashboard",
+      "title": "Call history and transcript view",
+      "baseline": "PASS",
+      "status": "PASS",
+      "evidence": "test_transcript_load"
+    },
+    {
+      "id": "D-07",
+      "repo": "dashboard",
+      "title": "Appointment booking UI",
+      "baseline": "FAIL",
+      "status": "PASS",
+      "evidence": "test_appointment_booking (defect D4 fixed)"
+    },
+    {
+      "id": "D-08",
+      "repo": "dashboard",
+      "title": "Settings: SIP, LLM, webhooks, cost monitor",
+      "baseline": "PASS",
+      "status": "PASS",
+      "evidence": "test_settings_roundtrip_and_json_validation, test_cost_monitor_totals"
+    },
+    {
+      "id": "D-09",
+      "repo": "dashboard",
+      "title": "Emergency stop control",
+      "baseline": "PASS",
+      "status": "PASS",
+      "evidence": "test_emergency_stop_toggles"
+    },
+    {
+      "id": "D-10",
+      "repo": "dashboard",
+      "title": "API connectivity: every endpoint the UI calls is served",
+      "baseline": "FAIL",
+      "status": "PASS",
+      "evidence": "test_stub_implements_every_dashboard_endpoint: 28/28 endpoints, contract/dashboard-api-contract.json"
+    },
+    {
+      "id": "D-11",
+      "repo": "dashboard",
+      "title": "Client-side authentication (bearer token, fail closed)",
+      "baseline": "ABSENT",
+      "status": "PARTIAL",
+      "evidence": "test_api_token_is_attached_when_configured, test_unauthorised_backend_is_reported_and_recoverable; real backend auth scheme unverified"
+    },
+    {
+      "id": "D-12",
+      "repo": "backend",
+      "title": "Server-side authentication and authorization",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "backend repository not reachable",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "D-13",
+      "repo": "backend",
+      "title": "Webhook secret no longer transported in the query string (finding S2)",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "one-line client change ready; wire contract of the private backend unverified",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "D-14",
+      "repo": "dashboard",
+      "title": "Error recovery and automatic reconnection (UI layer)",
+      "baseline": "ABSENT",
+      "status": "PASS",
+      "evidence": "test_health_reconnects_automatically, test_connection_loss_is_reported, test_error_box_then_recovery"
+    },
+    {
+      "id": "D-15",
+      "repo": "dashboard",
+      "title": "Output escaping and injection safety",
+      "baseline": "FAIL",
+      "status": "PASS",
+      "evidence": "test_contact_html_is_escaped, test_queue_row_cannot_inject_javascript"
+    },
+    {
+      "id": "D-16",
+      "repo": "dashboard",
+      "title": "Content-Security-Policy and transport hardening",
+      "baseline": "ABSENT",
+      "status": "PARTIAL",
+      "evidence": "CSP meta added; empty API base now means same-origin (test_blank_api_base_targets_the_same_origin); HTTPS policy remains an owner decision (S3)"
+    },
+    {
+      "id": "D-17",
+      "repo": "dashboard",
+      "title": "Accessibility of controls",
+      "baseline": "ABSENT",
+      "status": "PARTIAL",
+      "evidence": "role=tab + Enter/Space, aria-live status region, labelled inputs; no full WCAG audit"
+    },
+    {
+      "id": "D-18",
+      "repo": "dashboard",
+      "title": "Automated test coverage for the dashboard",
+      "baseline": "ABSENT",
+      "status": "PASS",
+      "evidence": "30 tests, 30 pass (pytest -q)"
+    },
+    {
+      "id": "D-19",
+      "repo": "dashboard",
+      "title": "Latency measurement harness (cold, warm, P50/P95/P99)",
+      "baseline": "ABSENT",
+      "status": "PASS",
+      "evidence": "tests/measure_latency.py, tests/latency_report.json"
+    },
+    {
+      "id": "D-20",
+      "repo": "dashboard",
+      "title": "Resource measurement (JS heap, CPU task time, DOM)",
+      "baseline": "ABSENT",
+      "status": "PASS",
+      "evidence": "CDP Performance.getMetrics in tests/measure_latency.py"
+    },
+    {
+      "id": "B-01",
+      "repo": "backend",
+      "title": "Repository access and recovery of prior Hermes/Codex work",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "correct repository asads046-cell/optus-voiceconnect returns 404 to the current credential; no prior conversation, workspace or record exists in this environment",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-02",
+      "repo": "backend",
+      "title": "Streaming speech-to-text",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "no backend source available",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-03",
+      "repo": "backend",
+      "title": "Streaming text-to-speech",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "no backend source available",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-04",
+      "repo": "backend",
+      "title": "LLM turn generation and natural responses",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "no backend source available",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-05",
+      "repo": "backend",
+      "title": "End-to-end voice response latency of 1-2.5 s",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "requires STT+LLM+TTS+media path; not measurable from this repository",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-06",
+      "repo": "backend",
+      "title": "Barge-in and interruption handling",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "no audio pipeline available",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-07",
+      "repo": "backend",
+      "title": "Server-side conversation context and memory",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "no backend source available",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-08",
+      "repo": "backend",
+      "title": "Audio processing, voice activity detection, echo cancellation",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "no audio pipeline available",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-09",
+      "repo": "backend",
+      "title": "Telephony/SIP media path",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "SIP is configured through the dashboard only; no server code available",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-10",
+      "repo": "backend",
+      "title": "Google Meet join, listen and speak",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "no Meet integration code, no authorised test meeting, no credentials",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-11",
+      "repo": "backend",
+      "title": "Oracle Cloud deployment compatibility",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "no IaC or deployment artefacts in either reachable repository",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-12",
+      "repo": "backend",
+      "title": "Backend automated tests",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "no backend source available",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-13",
+      "repo": "backend",
+      "title": "Backend security review (auth, secrets, dependency risk)",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "no backend source available",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-14",
+      "repo": "backend",
+      "title": "Infrastructure cost and resource optimisation",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "cost monitor UI verified; no infrastructure data available",
+      "scope": "not-assessable"
+    },
+    {
+      "id": "B-15",
+      "repo": "backend",
+      "title": "Backend/dashboard contract reconciliation against the real API",
+      "baseline": "BLOCKED",
+      "status": "BLOCKED",
+      "evidence": "tooling ready: python tools/contract.py probe --base-url <backend>",
+      "scope": "not-assessable"
+    }
+  ],
+  "repository_correction": "Earlier revisions named asadabbas16640-web/optus-voiceconnect as the presumed backend. The owner has confirmed the correct private repository is asads046-cell/optus-voiceconnect. That repository returns 404 to the credential available here, so it is not assessable from this environment.",
+  "scoring_policy": "Baseline is measured over evidence-backed scope only. Requirements that cannot be reached from this environment are recorded as NOT ASSESSABLE and are not scored as unfinished development. The full-register figure is still reported for transparency."
 }

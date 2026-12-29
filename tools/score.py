@@ -72,8 +72,13 @@ def summarise(data: dict) -> dict:
     return out
 
 
+LABEL = {"BLOCKED": "NOT ASSESSABLE"}
+
+
 def render(data: dict, summary: dict) -> str:
     reqs = data["requirements"]
+    counts = summary["counts"]
+    total = len(reqs)
     lines = [
         "# Acceptance score",
         "",
@@ -81,16 +86,29 @@ def render(data: dict, summary: dict) -> str:
         "",
         f"Register version {data['version']}, updated {data['updated']}.",
         "",
-        "## Headline",
+        "## Baseline over evidence-backed scope",
+        "",
+        "Requirements that cannot be reached from this environment are recorded as NOT ASSESSABLE",
+        "and are not scored as unfinished development.",
         "",
         "| Measure | Score | Percentage |",
         "| --- | --- | --- |",
-        f"| Verified completion at baseline | {summary['baseline']['score']} / {summary['baseline']['total']} | {summary['baseline']['percent']} % |",
-        f"| Verified completion now | {summary['current']['score']} / {summary['current']['total']} | {summary['current']['percent']} % |",
-        f"| Completion of assessable items (BLOCKED excluded) | {summary['assessable']['score']} / {summary['assessable']['total']} | {summary['assessable']['percent']} % |",
+        f"| Evidence-backed scope (dashboard) | {summary['assessable']['score']} / {summary['assessable']['total']} | **{summary['assessable']['percent']} %** |",
+        f"| Not assessable (backend, out of scope for this baseline) | {total - summary['assessable']['total']} requirements | not scored |",
         "",
-        "`BLOCKED` scores 0 in the verified figure and is excluded from the assessable figure.",
+        "## Full register, for transparency",
         "",
+        "| Measure | Score | Percentage |",
+        "| --- | --- | --- |",
+        f"| Verified completion now, all {total} requirements | {summary['current']['score']} / {total} | {summary['current']['percent']} % |",
+        f"| Verified completion at baseline, all {total} requirements | {summary['baseline']['score']} / {total} | {summary['baseline']['percent']} % |",
+        "",
+    ]
+    if data.get("repository_correction"):
+        lines += ["> **Repository correction.** " + data["repository_correction"], ""]
+    if data.get("scoring_policy"):
+        lines += ["> **Scoring policy.** " + data["scoring_policy"], ""]
+    lines += [
         "## By repository",
         "",
         "| Repository | Baseline | Now | Counts |",
@@ -98,22 +116,14 @@ def render(data: dict, summary: dict) -> str:
     ]
     for repo in sorted({r["repo"] for r in reqs}):
         s = summary[repo]
-        counts = ", ".join(f"{k} {v}" for k, v in sorted(s["counts"].items()))
+        counts_text = ", ".join(f"{LABEL.get(k, k)} {v}" for k, v in sorted(s["counts"].items()))
         lines.append(
             f"| {repo} | {s['baseline_score']} / {s['total']} ({s['baseline_percent']} %) "
-            f"| {s['score']} / {s['total']} ({s['percent']} %) | {counts} |"
+            f"| {s['score']} / {s['total']} ({s['percent']} %) | {counts_text} |"
         )
-    counts = summary["counts"]
-    total = len(reqs)
-    lines += [
-        "",
-        "## Status counts",
-        "",
-        "| Status | Count |",
-        "| --- | --- |",
-    ]
+    lines += ["", "## Status counts", "", "| Status | Count |", "| --- | --- |"]
     for status in ("PASS", "PARTIAL", "FAIL", "ABSENT", "BLOCKED"):
-        lines.append(f"| {status} | {counts.get(status, 0)} |")
+        lines.append(f"| {LABEL.get(status, status)} | {counts.get(status, 0)} |")
     lines.append(f"| **total** | **{total}** |")
     lines += [
         "",
@@ -124,7 +134,8 @@ def render(data: dict, summary: dict) -> str:
     ]
     for r in reqs:
         lines.append(
-            f"| {r['id']} | {r['repo']} | {r['title']} | {r['baseline']} | {r['status']} | {r['evidence']} |"
+            f"| {r['id']} | {r['repo']} | {r['title']} | {LABEL.get(r['baseline'], r['baseline'])} "
+            f"| {LABEL.get(r['status'], r['status'])} | {r['evidence']} |"
         )
     return "\n".join(lines) + "\n"
 
