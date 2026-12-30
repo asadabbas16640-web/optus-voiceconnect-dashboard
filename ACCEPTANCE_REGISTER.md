@@ -35,6 +35,7 @@ owner can provide; none has outstanding engineering work.
 | --- | --- | --- | --- |
 | v4 | 2026-12-30 | 28.5 / 35 (81.4 %) | first session with the backend reachable |
 | v5 | 2026-12-30 | 31.0 / 35 (88.6 %) | latency programme, route gating, webhook secret handling, Meet participant |
+| v7 | 2026-12-30 | 33.5 / 35 (95.7 %) | count reconciliation (127 harness, 39 dashboard), nginx runtime proof, virtual microphone proof |
 | v6 | 2026-12-30 | 33.5 / 35 (95.7 %) | streaming STT, server-side AEC, client/server auth, accessibility, TLS |
 
 An earlier revision of this document reported a 47.1 % figure and "backend not reachable". That
@@ -62,7 +63,7 @@ Per-requirement evidence text lives in `requirements.json`; the rendered table i
 | --- | --- |
 | Dashboard | single static `index.html` with 8 views, `contract/` (28 endpoints extracted from call sites), `tools/` (contract probe, scoring, backend recovery) |
 | Backend | FastAPI app (`backend/app.py`, 41 routes), voice engine (`engine/`: VAD, STT, TTS, streaming, echo cancellation), `integrations/meet/`, `deploy/` |
-| Tests | backend harness 121 checks across 9 suites, engine benchmarks, Meet self-tests, TLS validation; dashboard 33 e2e/accessibility tests plus 6 real-backend integration tests |
+| Tests | backend harness 127 checks across 9 suites, engine benchmarks, Meet self-tests, TLS validation, nginx runtime (15), virtual mic (7); dashboard 39 tests in one command (33 e2e/accessibility + 6 real-backend integration) |
 | Agent instructions | `.openhands/memory/MEMORY.md` in the backend checkout records the operating notes for this work |
 
 ## 4. Work completed in this session (register v6)
@@ -82,7 +83,7 @@ Per-requirement evidence text lives in `requirements.json`; the rendered table i
 
 | Suite | Passed | Failed | Skipped | Blocked |
 | --- | --- | --- | --- | --- |
-| Backend harness (`tests/run_harness.py`, 9 suites) | 121 | 0 | 0 | 0 |
+| Backend harness (`tests/run_harness.py`, 9 suites) | 127 | 0 | 0 | 0 |
 | Dashboard e2e + accessibility | 33 | 0 | 0 | 0 |
 | Dashboard against the real backend | 6 | 0 | 0 | 0 |
 | Meet participant self-test | 11 | 0 | 0 | 0 |

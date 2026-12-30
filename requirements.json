@@ -1,7 +1,7 @@
 {
-  "version": 6,
+  "version": 7,
   "updated": "2026-12-30",
-  "note": "Single requirements register across both repositories. Status values: PASS (verified with executed evidence), PARTIAL (verified only in one layer, or only a configuration surface), FAIL (present but broken), BLOCKED (cannot be assessed: code/credentials not available), ABSENT (requirement not implemented anywhere reachable). Register v6 folds in the second 2026-12-30 session: bidirectional Meet audio proven in-browser, streaming STT and server-side AEC with a test suite, client/server authentication proven against the real backend (which uncovered and fixed a CORS preflight defect), axe-core accessibility audit with the defects it found fixed, and TLS/nginx validation.",
+  "note": "Single requirements register across both repositories. Status values: PASS (verified with executed evidence), PARTIAL (verified only in one layer, or only a configuration surface), FAIL (present but broken), BLOCKED (cannot be assessed: code/credentials not available), ABSENT (requirement not implemented anywhere reachable). Register v6 folds in the second 2026-12-30 session: bidirectional Meet audio proven in-browser, streaming STT and server-side AEC with a test suite, client/server authentication proven against the real backend (which uncovered and fixed a CORS preflight defect), axe-core accessibility audit with the defects it found fixed, and TLS/nginx validation. v7 reconciles test counts after an independent re-run in a clean environment: backend harness 127/127 (the legacy suite's 6 checks were previously printed but excluded from the total), dashboard 39/39 in one command (the suite previously had to be split because three modules each opened their own Playwright).",
   "scale": {
     "PASS": 1.0,
     "PARTIAL": 0.5,
@@ -142,7 +142,7 @@
       "title": "Content-Security-Policy and transport hardening",
       "baseline": "ABSENT",
       "status": "PASS",
-      "evidence": "CSP meta tag plus nginx-delivered headers (CSP frame-ancestors, HSTS 1 year, nosniff, referrer policy, X-Frame-Options). engine/tests/validate_tls.py: 12/12 checks - nginx.conf now complete and parsed with includes resolved (crossplane), TLS 1.2 floor, HSTS, CSP, HTTP->HTTPS redirect, API rate limit, and a real handshake against the app: chain and hostname verified, TLS 1.3 negotiated, untrusted client rejected (engine/tests/tls_validation.json)."
+      "evidence": "CSP meta tag plus nginx-delivered headers (CSP frame-ancestors, HSTS 1 year, nosniff, referrer policy, X-Frame-Options). Validated three ways, all against the real binary: engine/tests/validate_tls.py 12/12 (composed config loaded by nginx 1.26.3, TLS 1.2 floor, HSTS, CSP, redirect, rate limit, and a real handshake - chain and hostname verified, TLS 1.3, untrusted client rejected); engine/tests/validate_nginx_runtime.py 15/15 (nginx serves traffic: HTTP/2, HTTPS /health 200, /api rewrite reaches the app, unauthenticated POST 401 through the proxy, backend outage 502 while nginx stays up, automatic recovery without reload)."
     },
     {
       "id": "D-17",
@@ -263,7 +263,7 @@
       "title": "Google Meet join, listen and speak",
       "baseline": "BLOCKED",
       "status": "PARTIAL",
-      "evidence": "integrations/meet: Playwright participant (join, lobby, captions, chat, leave; 11/11 fixture checks) plus audio_bridge.js, which now carries audio both ways - caller speech and agent TTS cross a real WebRTC connection and are transcribed at the far end, 7/7 checks, 116 ms audio-path latency. Not PASS: Google Meet records the OS microphone, so a real call still needs a virtual capture device (no root here) or the Workspace Media API, and no authorised meeting has been joined.",
+      "evidence": "integrations/meet: Playwright participant (join, lobby, captions, chat, leave; 11/11 fixture checks) plus audio_bridge.js, which carries audio both ways - caller speech and agent TTS cross a real WebRTC connection and are transcribed at the far end (7/7, 123 ms audio-path latency). The OS capture leg is now proven too: integrations/meet/validate_virtual_mic.py builds a PulseAudio null sink plus remap source and shows Chromium enumerating, selecting and capturing from it non-silently with AEC/NS/AGC on (7/7, peak 0.647). Not PASS: no authorised meeting has been joined and no signed-in Google profile exists here, so a live call is still unproven.",
       "scope": "assessable"
     },
     {
@@ -272,7 +272,7 @@
       "title": "Oracle Cloud deployment compatibility",
       "baseline": "BLOCKED",
       "status": "PARTIAL",
-      "evidence": "oracle launch scripts v10-v20 + bootstrap present; provisioning blocked on capacity, nothing deployed",
+      "evidence": "oracle launch scripts v10-v20 + bootstrap present; provisioning blocked on capacity, nothing deployed Zero-cost capacity cannot be checked from here: no OCI credentials, no tenancy access.",
       "scope": "assessable"
     },
     {

@@ -25,10 +25,8 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-CHROMIUM = os.environ.get("CHROMIUM_PATH", "/usr/bin/chromium")
 BACKEND = Path(os.environ.get("VC_BACKEND_REPO", ROOT.parent / "optus-voiceconnect"))
 TOKEN = "synthetic-service-token-" + os.urandom(6).hex()
 
@@ -98,14 +96,6 @@ def static_site():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
-
-
-@pytest.fixture(scope="session")
-def browser():
-    with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
-        yield b
-        b.close()
 
 
 def open_dashboard(browser, static_site, api_base, token=None):

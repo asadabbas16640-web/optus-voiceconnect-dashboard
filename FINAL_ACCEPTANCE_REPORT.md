@@ -18,7 +18,8 @@ Neither `main` nor `master` was modified, and nothing was merged or deployed.
 | Measure | Value |
 | --- | --- |
 | Verified completion when this session started | **88.6 %** (31.0 / 35, register v5) |
-| Verified completion now | **95.7 %** (33.5 / 35, register v6) |
+| Independent re-run | 2026-12-30, clean container: harness 127/127, dashboard 39/39 in one command, nginx runtime 15/15, virtual mic 7/7 |
+| Verified completion now | **95.7 %** (33.5 / 35, register v7) |
 | Requirements moved to PASS this session | B-02, B-08, D-11, D-16, D-17 |
 | Requirements still partial | B-09 telephony, B-10 live Meet call, B-11 Oracle Cloud |
 
@@ -113,7 +114,7 @@ therefore **two concurrent calls per 4 vCPU node**, scaling out rather than up, 
 
 | Suite | Passed | Failed | Skipped | Blocked |
 | --- | --- | --- | --- | --- |
-| `tests/run_harness.py` — security (17), functional (26), user_management (20), hardening (19), dashboard_ui (12), tts_chunking (6), streaming (8), legacy (6), voice/browser (13) | **121** | 0 | 0 | 0 |
+| `tests/run_harness.py` — security (17), functional (26), user_management (20), hardening (19), dashboard_ui (12), tts_chunking (6), streaming (8), legacy (6), voice/browser (13) | **127** | 0 | 0 | 0 |
 | dashboard `pytest tests` (e2e 30 + accessibility 3) | **33** | 0 | 0 | 0 |
 | dashboard `pytest tests/test_backend_integration.py` (real backend, real Chromium) | **6** | 0 | 0 | 0 |
 | `integrations/meet/selftest.js` (fixture DOM, real Chromium) | **11** | 0 | 0 | 0 |
@@ -125,7 +126,7 @@ therefore **two concurrent calls per 4 vCPU node**, scaling out rather than up, 
 | Oracle Cloud deployment | — | — | — | **blocked**: no capacity, no approval to deploy |
 | Telephony trunk call | — | — | — | **blocked**: no trunk credentials |
 
-The harness went from 111 to 121 checks: 8 streaming checks and 2 CORS-preflight checks are new.
+The harness went from 111 to 127 checks: 8 streaming checks and 2 CORS-preflight checks are new, and the legacy suite's 6 checks are now counted (they used to be printed and then dropped from the total).
 It was run in full after the last code change, so the total above is a single consistent run.
 
 ## 5. Google Meet evidence

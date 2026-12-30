@@ -18,13 +18,11 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import sync_playwright
 
 import stub_api
 
 ROOT = Path(__file__).resolve().parent.parent
 AXE = Path(__file__).resolve().parent / "vendor" / "axe.min.js"
-CHROMIUM = os.environ.get("CHROMIUM_PATH", "/usr/bin/chromium")
 REPORT = Path(__file__).resolve().parent / "accessibility_report.json"
 
 VIEWS = ["overview", "agents", "contacts", "campaigns", "calls", "appointments",
@@ -52,14 +50,6 @@ def api():
                          "knowledge": "Opening hours 9 to 5."})
     yield state, url
     server.shutdown()
-
-
-@pytest.fixture(scope="module")
-def browser():
-    with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
-        yield b
-        b.close()
 
 
 def audit(page):
