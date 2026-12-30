@@ -1,0 +1,224 @@
+{
+  "source": "backend/app.py",
+  "commit": "18d30f2",
+  "route_count": 41,
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/dashboard.html"
+    },
+    {
+      "method": "GET",
+      "path": "/me"
+    },
+    {
+      "method": "GET",
+      "path": "/users"
+    },
+    {
+      "method": "POST",
+      "path": "/users"
+    },
+    {
+      "method": "PUT",
+      "path": "/users"
+    },
+    {
+      "method": "POST",
+      "path": "/users/{email}/activate"
+    },
+    {
+      "method": "POST",
+      "path": "/users/{email}/deactivate"
+    },
+    {
+      "method": "GET",
+      "path": "/users/audit"
+    },
+    {
+      "method": "GET",
+      "path": "/health"
+    },
+    {
+      "method": "POST",
+      "path": "/emergency-stop"
+    },
+    {
+      "method": "GET",
+      "path": "/agents"
+    },
+    {
+      "method": "POST",
+      "path": "/agents"
+    },
+    {
+      "method": "PUT",
+      "path": "/agents/{agent_id}"
+    },
+    {
+      "method": "PUT",
+      "path": "/agents/{agent_id}/knowledge"
+    },
+    {
+      "method": "GET",
+      "path": "/chat/stream"
+    },
+    {
+      "method": "POST",
+      "path": "/chat"
+    },
+    {
+      "method": "GET",
+      "path": "/sessions/{sid}/transcript"
+    },
+    {
+      "method": "POST",
+      "path": "/calls"
+    },
+    {
+      "method": "GET",
+      "path": "/calls"
+    },
+    {
+      "method": "POST",
+      "path": "/contacts"
+    },
+    {
+      "method": "POST",
+      "path": "/contacts/import"
+    },
+    {
+      "method": "GET",
+      "path": "/contacts"
+    },
+    {
+      "method": "POST",
+      "path": "/campaigns"
+    },
+    {
+      "method": "GET",
+      "path": "/campaigns"
+    },
+    {
+      "method": "POST",
+      "path": "/campaigns/{cid}/queue"
+    },
+    {
+      "method": "GET",
+      "path": "/campaigns/{cid}/queue"
+    },
+    {
+      "method": "POST",
+      "path": "/queue/{qid}/outcome"
+    },
+    {
+      "method": "POST",
+      "path": "/consent/opt-out"
+    },
+    {
+      "method": "GET",
+      "path": "/consent/{phone}"
+    },
+    {
+      "method": "POST",
+      "path": "/appointments"
+    },
+    {
+      "method": "GET",
+      "path": "/appointments"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics"
+    },
+    {
+      "method": "POST",
+      "path": "/usage"
+    },
+    {
+      "method": "GET",
+      "path": "/costs"
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks"
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks"
+    },
+    {
+      "method": "GET",
+      "path": "/settings/{key}"
+    },
+    {
+      "method": "PUT",
+      "path": "/settings/{key}"
+    },
+    {
+      "method": "POST",
+      "path": "/stt"
+    },
+    {
+      "method": "GET",
+      "path": "/tts/file"
+    }
+  ],
+  "permission_gated_count": 10,
+  "permission_gated": [
+    {
+      "method": "GET",
+      "path": "/users",
+      "permission": "users:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/users",
+      "permission": "users:manage"
+    },
+    {
+      "method": "PUT",
+      "path": "/users",
+      "permission": "users:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/users/{email}/activate",
+      "permission": "users:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/users/{email}/deactivate",
+      "permission": "users:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/users/audit",
+      "permission": "users:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/emergency-stop",
+      "permission": "emergency:control"
+    },
+    {
+      "method": "POST",
+      "path": "/agents",
+      "permission": "agents:edit"
+    },
+    {
+      "method": "PUT",
+      "path": "/agents/{agent_id}",
+      "permission": "agents:edit"
+    },
+    {
+      "method": "POST",
+      "path": "/appointments",
+      "permission": "appointments:manage"
+    }
+  ]
+}

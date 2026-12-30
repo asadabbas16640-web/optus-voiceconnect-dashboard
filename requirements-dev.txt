@@ -1,0 +1,3 @@
+pytest>=8
+playwright>=1.40
+# axe-core is vendored under tests/vendor/ (MIT); no npm install needed.
