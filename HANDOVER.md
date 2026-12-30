@@ -13,7 +13,7 @@ such rather than described.
 | **Select this commit** | **see the branch tip; latest is the commit that added this file** |
 | Draft PR | #1 (draft, unmerged, nothing deployed) |
 | Test command | `python3 -m pytest tests -q` → 30 passed |
-| Correct backend repository (per owner) | `asads046-cell/optus-voiceconnect` — **404 to the credential available here** |
+| Backend repository (access granted 2026-12-30) | `asads046-cell/optus-voiceconnect` @ `18d30f2` — 77 commits, 90 files, private |
 
 The branch is one linear history on top of `master`:
 
@@ -36,7 +36,7 @@ Recorded because the recovery request named these specifically.
 | Host `PULSAI` | **No access.** No SSH keys, no `known_hosts`, no host entry |
 | Remote main `18d30f2` | **Not found** in any repository visible here (HTTP 422/404) |
 | Local development `e788583` | **Not found** in any repository visible here (HTTP 422/404) |
-| `asads046-cell/optus-voiceconnect` | **404** — private and not granted to this credential |
+| `asads046-cell/optus-voiceconnect` | **Recovered 2026-12-30** — cloned, 74/74 harness reproduced |
 | Prior conversations / workspaces | **None.** The OpenHands account holds exactly one conversation, created 2026-12-29T18:23:28Z |
 | Oracle Cloud / Cloudflare credentials | **None configured** (`secrets_store.provider_tokens` is empty; no `oci`, no `cloudflared`) |
 
@@ -172,4 +172,6 @@ No migrations, no schema changes, no infrastructure, no deployment: rollback is 
 3. Then: `python tools/recover_backend.py` → `python tools/contract.py probe --base-url <host>` →
    `python tools/score.py` to re-baseline with the backend in scope.
 
-Step 2 is the only thing standing between this handover and genuine end-to-end work.
+Step 2 is done: access was granted on 2026-12-30 and the backend verified at `18d30f2`.
+The next step is the port described in `RECONCILIATION.md` — five fixes onto the live
+`frontend/dashboard.html`, not a merge of this branch.

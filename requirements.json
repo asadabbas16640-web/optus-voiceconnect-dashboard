@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "updated": "2026-12-29",
   "note": "Single requirements register across both repositories. Status values: PASS (verified with executed evidence), PARTIAL (verified only in one layer, or only a configuration surface), FAIL (present but broken), BLOCKED (cannot be assessed: code/credentials not available), ABSENT (requirement not implemented anywhere reachable).",
   "scale": {
@@ -107,18 +107,18 @@
       "repo": "backend",
       "title": "Server-side authentication and authorization",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "backend repository not reachable",
-      "scope": "not-assessable"
+      "status": "PASS",
+      "evidence": "JWT + require() RBAC in backend/app.py; 15/15 security suite passes at 18d30f2",
+      "scope": "assessable"
     },
     {
       "id": "D-13",
       "repo": "backend",
       "title": "Webhook secret no longer transported in the query string (finding S2)",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "one-line client change ready; wire contract of the private backend unverified",
-      "scope": "not-assessable"
+      "status": "FAIL",
+      "evidence": "POST /webhooks accepts `secret` as a query parameter (backend/app.py:991, 18d30f2) \u2014 still transported in the URL",
+      "scope": "assessable"
     },
     {
       "id": "D-14",
@@ -181,137 +181,143 @@
       "repo": "backend",
       "title": "Repository access and recovery of prior Hermes/Codex work",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "correct repository asads046-cell/optus-voiceconnect returns 404 to the current credential; no prior conversation, workspace or record exists in this environment",
-      "scope": "not-assessable"
+      "status": "PASS",
+      "evidence": "recovered: asads046-cell/optus-voiceconnect @18d30f2, 77 commits, 90 files, 3 branches",
+      "scope": "assessable"
     },
     {
       "id": "B-02",
       "repo": "backend",
       "title": "Streaming speech-to-text",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "no backend source available",
-      "scope": "not-assessable"
+      "status": "PARTIAL",
+      "evidence": "faster-whisper base.en int8 529-759 ms; VAD-segmented, not true token streaming",
+      "scope": "assessable"
     },
     {
       "id": "B-03",
       "repo": "backend",
       "title": "Streaming text-to-speech",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "no backend source available",
-      "scope": "not-assessable"
+      "status": "PASS",
+      "evidence": "sentence-level incremental TTS, TTFA 382 ms vs 3454 ms blocking (VOICE_ENGINE_BENCHMARK.md)",
+      "scope": "assessable"
     },
     {
       "id": "B-04",
       "repo": "backend",
       "title": "LLM turn generation and natural responses",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "no backend source available",
-      "scope": "not-assessable"
+      "status": "PASS",
+      "evidence": "/chat/stream SSE, Qwen2.5-1.5B via llama.cpp, tool calling verified; TTFT 51-142 ms",
+      "scope": "assessable"
     },
     {
       "id": "B-05",
       "repo": "backend",
       "title": "End-to-end voice response latency of 1-2.5 s",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "requires STT+LLM+TTS+media path; not measurable from this repository",
-      "scope": "not-assessable"
+      "status": "PARTIAL",
+      "evidence": "components measured (STT+VAD+TTS pipeline 1571 ms excl. LLM); no end-to-end 1-2.5 s run on the target ARM host",
+      "scope": "assessable"
     },
     {
       "id": "B-06",
       "repo": "backend",
       "title": "Barge-in and interruption handling",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "no audio pipeline available",
-      "scope": "not-assessable"
+      "status": "PASS",
+      "evidence": "barge-in cancel 18.5 ms after caller speech onset (engine acceptance)",
+      "scope": "assessable"
     },
     {
       "id": "B-07",
       "repo": "backend",
       "title": "Server-side conversation context and memory",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "no backend source available",
-      "scope": "not-assessable"
+      "status": "PASS",
+      "evidence": "multi-turn session memory verified, 7+ turns logged in one session",
+      "scope": "assessable"
     },
     {
       "id": "B-08",
       "repo": "backend",
       "title": "Audio processing, voice activity detection, echo cancellation",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "no audio pipeline available",
-      "scope": "not-assessable"
+      "status": "PARTIAL",
+      "evidence": "Silero VAD + silence detection verified; echo cancellation is browser-side only (getUserMedia)",
+      "scope": "assessable"
     },
     {
       "id": "B-09",
       "repo": "backend",
       "title": "Telephony/SIP media path",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "SIP is configured through the dashboard only; no server code available",
-      "scope": "not-assessable"
+      "status": "PARTIAL",
+      "evidence": "telephony/rtp.py + sim_pbx.py simulation only; no real trunk, telephony not wired",
+      "scope": "assessable"
     },
     {
       "id": "B-10",
       "repo": "backend",
       "title": "Google Meet join, listen and speak",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "no Meet integration code, no authorised test meeting, no credentials",
-      "scope": "not-assessable"
+      "status": "ABSENT",
+      "evidence": "no Google Meet code anywhere in the repository at 18d30f2",
+      "scope": "assessable"
     },
     {
       "id": "B-11",
       "repo": "backend",
       "title": "Oracle Cloud deployment compatibility",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "no IaC or deployment artefacts in either reachable repository",
-      "scope": "not-assessable"
+      "status": "PARTIAL",
+      "evidence": "oracle launch scripts v10-v20 + bootstrap present; provisioning blocked on capacity, nothing deployed",
+      "scope": "assessable"
     },
     {
       "id": "B-12",
       "repo": "backend",
       "title": "Backend automated tests",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "no backend source available",
-      "scope": "not-assessable"
+      "status": "PASS",
+      "evidence": "74/74 harness + 6/6 legacy reproduced independently at 18d30f2",
+      "scope": "assessable"
     },
     {
       "id": "B-13",
       "repo": "backend",
       "title": "Backend security review (auth, secrets, dependency risk)",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "no backend source available",
-      "scope": "not-assessable"
+      "status": "PARTIAL",
+      "evidence": "15 security tests pass; no dependency vulnerability scan; a 172 KB DB backup is tracked despite *.db ignore",
+      "scope": "assessable"
     },
     {
       "id": "B-14",
       "repo": "backend",
       "title": "Infrastructure cost and resource optimisation",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "cost monitor UI verified; no infrastructure data available",
-      "scope": "not-assessable"
+      "status": "PASS",
+      "evidence": "measured engine/model comparisons and zero-cost dependency matrix (Kokoro vs OmniVoice, 0.5B vs 1.5B)",
+      "scope": "assessable"
     },
     {
       "id": "B-15",
       "repo": "backend",
       "title": "Backend/dashboard contract reconciliation against the real API",
       "baseline": "BLOCKED",
-      "status": "BLOCKED",
-      "evidence": "tooling ready: python tools/contract.py probe --base-url <backend>",
-      "scope": "not-assessable"
+      "status": "PASS",
+      "evidence": "live dashboard vs backend routes at 18d30f2: 0 mismatched endpoints (contract/backend-routes.json)",
+      "scope": "assessable"
     }
   ],
-  "repository_correction": "Earlier revisions named asadabbas16640-web/optus-voiceconnect as the presumed backend. The owner has confirmed the correct private repository is asads046-cell/optus-voiceconnect. That repository returns 404 to the credential available here, so it is not assessable from this environment.",
-  "scoring_policy": "Baseline is measured over evidence-backed scope only. Requirements that cannot be reached from this environment are recorded as NOT ASSESSABLE and are not scored as unfinished development. The full-register figure is still reported for transparency."
+  "repository_correction": "Earlier revisions named asadabbas16640-web/optus-voiceconnect as the presumed backend. The correct private repository is asads046-cell/optus-voiceconnect. Access was granted on 2026-12-30 and the source was recovered and verified at main 18d30f2 (74/74 harness, 6/6 legacy).",
+  "scoring_policy": "Baseline is measured over evidence-backed scope only. Requirements that cannot be reached from this environment are recorded as NOT ASSESSABLE and are not scored as unfinished development. The full-register figure is still reported for transparency.",
+  "backend_baseline": {
+    "repository": "asads046-cell/optus-voiceconnect",
+    "main": "18d30f2",
+    "verified": "2026-12-30",
+    "harness": "74/74 + 6/6 legacy"
+  }
 }
