@@ -84,7 +84,7 @@ label.f{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
 .agent-item{padding:10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 .agent-item:hover,.agent-item.sel{background:var(--bg3);border-color:var(--accent)}
 footer{padding:10px 20px;background:var(--bg2);border-top:1px solid var(--border);color:var(--muted);font-size:12px;text-align:center;flex-shrink:0}
-footer a{color:var(--accent);text-decoration:none}
+footer a{color:var(--accent);text-decoration:underline}
 .mt{margin-top:14px}.mb{margin-bottom:14px}
 .hidden{display:none!important}
 select.voice option{font-family:ui-monospace,monospace}
@@ -180,7 +180,7 @@ function sha256Hex(msg){
   </div>
 </header>
 <div id="layout">
-  <nav id="nav">
+  <nav id="nav" role="tablist" aria-label="Dashboard sections">
     <div class="tab active" data-view="overview">📊 Overview</div>
     <div class="tab" data-view="agents">🤖 Agents</div>
     <div class="tab" data-view="testchat">💬 Live Test Chat</div>
@@ -215,16 +215,16 @@ function sha256Hex(msg){
       <div class="card">
         <h3 id="agentFormTitle">Create Agent</h3>
         <input type="hidden" id="agEditId">
-        <div class="form-row"><div><label class="f">Name</label><input type="text" id="agName" placeholder="Agent name"></div>
-        <div><label class="f">Voice (Kokoro)</label><select class="voice" id="agVoice">
+        <div class="form-row"><div><label class="f" for="agName">Name</label><input type="text"  id="agName" placeholder="Agent name"></div>
+        <div><label class="f" for="agVoice">Voice (Kokoro)</label><select class="voice"  id="agVoice">
           <option value="af_heart">af_heart</option><option value="af_bella">af_bella</option>
           <option value="af_nicole">af_nicole</option><option value="am_adam">am_adam</option>
           <option value="am_michael">am_michael</option>
         </select></div></div>
-        <div class="form-row"><div><label class="f">Model</label><input type="text" id="agModel" placeholder="e.g. gpt-4o-mini"></div>
-        <div><label class="f">Greeting</label><input type="text" id="agGreeting" placeholder="Hello, this is …"></div></div>
-        <div class="form-row single"><label class="f">System Prompt</label><textarea id="agPrompt" placeholder="You are a friendly receptionist…"></textarea></div>
-        <div class="form-row single"><label class="f">Knowledge Base</label><textarea id="agKnowledge" placeholder="Practice knowledge, FAQs, business info…" style="min-height:120px"></textarea></div>
+        <div class="form-row"><div><label class="f" for="agModel">Model</label><input type="text"  id="agModel" placeholder="e.g. gpt-4o-mini"></div>
+        <div><label class="f" for="agGreeting">Greeting</label><input type="text"  id="agGreeting" placeholder="Hello, this is …"></div></div>
+        <div class="form-row single"><label class="f" for="agPrompt">System Prompt</label><textarea  id="agPrompt" placeholder="You are a friendly receptionist…"></textarea></div>
+        <div class="form-row single"><label class="f" for="agKnowledge">Knowledge Base</label><textarea  id="agKnowledge" placeholder="Practice knowledge, FAQs, business info…" style="min-height:120px"></textarea></div>
         <div class="row">
           <button onclick="saveAgent()">Save Agent</button>
           <button class="ghost" onclick="resetAgentForm()">Clear</button>
@@ -261,18 +261,18 @@ function sha256Hex(msg){
     <div class="grid two-col mb">
       <div class="card">
         <h3>Add Contact</h3>
-        <div class="form-row"><div><label class="f">Practice</label><input type="text" id="cPractice"></div>
-        <div><label class="f">Name</label><input type="text" id="cName"></div></div>
-        <div class="form-row"><div><label class="f">Email</label><input type="text" id="cEmail"></div>
-        <div><label class="f">Phone</label><input type="text" id="cPhone"></div></div>
-        <div class="form-row single"><label class="f">Notes</label><input type="text" id="cNotes"></div>
+        <div class="form-row"><div><label class="f" for="cPractice">Practice</label><input type="text"  id="cPractice"></div>
+        <div><label class="f" for="cName">Name</label><input type="text"  id="cName"></div></div>
+        <div class="form-row"><div><label class="f" for="cEmail">Email</label><input type="text"  id="cEmail"></div>
+        <div><label class="f" for="cPhone">Phone</label><input type="text"  id="cPhone"></div></div>
+        <div class="form-row single"><label class="f" for="cNotes">Notes</label><input type="text"  id="cNotes"></div>
         <button onclick="addContact()">Add Contact</button>
       </div>
       <div class="card">
         <h3>CSV Import</h3>
         <p class="help mb">Header line required: <span class="mono">practice,name,email,phone,notes</span></p>
         <textarea id="csvText" placeholder="practice,name,email,phone,notes&#10;Acme Dental,Jane,jane@acme.com,5551234567,note"></textarea>
-        <div class="row mt"><input type="file" id="csvFile" accept=".csv,text/csv"><button onclick="importCsv()">Import CSV</button></div>
+        <div class="row mt"><input type="file" id="csvFile" accept=".csv,text/csv" aria-label="Contacts CSV file"><button onclick="importCsv()">Import CSV</button></div>
         <div id="csvResult" class="help mt"></div>
       </div>
     </div>
@@ -288,9 +288,9 @@ function sha256Hex(msg){
     <div class="grid two-col mb">
       <div class="card">
         <h3>Create Campaign</h3>
-        <div class="form-row"><div><label class="f">Name</label><input type="text" id="campName"></div>
-        <div><label class="f">Type</label><input type="text" id="campType" placeholder="e.g. recall / outreach"></div></div>
-        <div class="form-row single"><label class="f">Agent</label><select id="campAgent"></select></div>
+        <div class="form-row"><div><label class="f" for="campName">Name</label><input type="text"  id="campName"></div>
+        <div><label class="f" for="campType">Type</label><input type="text"  id="campType" placeholder="e.g. recall / outreach"></div></div>
+        <div class="form-row single"><label class="f" for="campAgent">Agent</label><select  id="campAgent"></select></div>
         <button onclick="createCampaign()">Create Campaign</button>
       </div>
       <div class="card">
@@ -328,11 +328,11 @@ function sha256Hex(msg){
     <div class="grid two-col mb">
       <div class="card">
         <h3>Book Appointment</h3>
-        <div class="form-row"><div><label class="f">Contact</label><select id="apptContact"></select></div>
-        <div><label class="f">Agent</label><select id="apptAgent"></select></div></div>
-        <div class="form-row"><div><label class="f">Day</label><input type="date" id="apptDay"></div>
-        <div><label class="f">Time</label><input type="time" id="apptTime"></div></div>
-        <div class="form-row single"><label class="f">Notes</label><input type="text" id="apptNotes"></div>
+        <div class="form-row"><div><label class="f" for="apptContact">Contact</label><select  id="apptContact"></select></div>
+        <div><label class="f" for="apptAgent">Agent</label><select  id="apptAgent"></select></div></div>
+        <div class="form-row"><div><label class="f" for="apptDay">Day</label><input type="date"  id="apptDay"></div>
+        <div><label class="f" for="apptTime">Time</label><input type="time"  id="apptTime"></div></div>
+        <div class="form-row single"><label class="f" for="apptNotes">Notes</label><input type="text"  id="apptNotes"></div>
         <button onclick="addAppointment()">Book</button>
       </div>
       <div class="card">
@@ -362,9 +362,9 @@ function sha256Hex(msg){
     <div class="grid two-col mb">
       <div class="card">
         <h3>Webhooks</h3>
-        <div class="form-row"><div><label class="f">URL</label><input type="text" id="whUrl" placeholder="https://…"></div>
-        <div><label class="f">Events (comma sep.)</label><input type="text" id="whEvents" placeholder="call.ended,appointment.booked"></div></div>
-        <div class="form-row single"><label class="f">Secret</label><input type="text" id="whSecret"></div>
+        <div class="form-row"><div><label class="f" for="whUrl">URL</label><input type="text"  id="whUrl" placeholder="https://…"></div>
+        <div><label class="f" for="whEvents">Events (comma sep.)</label><input type="text"  id="whEvents" placeholder="call.ended,appointment.booked"></div></div>
+        <div class="form-row single"><label class="f" for="whSecret">Secret</label><input type="text"  id="whSecret"></div>
         <button onclick="addWebhook()">Add Webhook</button>
         <div id="whList" class="mt"><div class="empty">Loading…</div></div>
       </div>
@@ -372,10 +372,10 @@ function sha256Hex(msg){
         <h3>Cost Monitor</h3>
         <div id="costsBox"><div class="empty">Loading…</div></div>
         <h3 class="mt">Log Usage</h3>
-        <div class="form-row"><div><label class="f">Item</label><input type="text" id="usageItem" placeholder="twilio.minutes"></div>
-        <div><label class="f">Qty</label><input type="text" id="usageQty" placeholder="10"></div></div>
-        <div class="form-row"><div><label class="f">Unit</label><input type="text" id="usageUnit" placeholder="minute"></div>
-        <div><label class="f">Est. Cost</label><input type="text" id="usageCost" placeholder="1.40"></div></div>
+        <div class="form-row"><div><label class="f" for="usageItem">Item</label><input type="text"  id="usageItem" placeholder="twilio.minutes"></div>
+        <div><label class="f" for="usageQty">Qty</label><input type="text"  id="usageQty" placeholder="10"></div></div>
+        <div class="form-row"><div><label class="f" for="usageUnit">Unit</label><input type="text"  id="usageUnit" placeholder="minute"></div>
+        <div><label class="f" for="usageCost">Est. Cost</label><input type="text"  id="usageCost" placeholder="1.40"></div></div>
         <button onclick="logUsage()">Log Usage</button>
       </div>
     </div>

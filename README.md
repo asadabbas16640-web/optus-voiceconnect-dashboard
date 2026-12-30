@@ -11,6 +11,18 @@ pip install -r requirements-dev.txt
 python3 -m pytest tests -q
 ```
 
+Against the real backend (needs a checkout of `asads046-cell/optus-voiceconnect`; skipped when
+absent). Set `VC_BACKEND_REPO` if it is not a sibling directory:
+
+```bash
+VC_BACKEND_REPO=/path/to/optus-voiceconnect python3 -m pytest tests/test_backend_integration.py -q
+```
+
+Accessibility: `tests/test_accessibility.py` runs axe-core (WCAG 2.1 A/AA) over all eight views
+and fails on any serious or critical violation. axe-core is vendored at `tests/vendor/axe.min.js`
+(MIT, 4.14.1), so the audit needs no network access. The report is written to
+`tests/accessibility_report.json`.
+
 Latency and resource measurements:
 
 ```bash

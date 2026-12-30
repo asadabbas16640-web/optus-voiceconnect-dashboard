@@ -1,0 +1,102 @@
+{
+  "tool": "axe-core 4.14.1",
+  "standard": "WCAG 2.1 A/AA",
+  "views": {
+    "overview": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "passes": 25
+    },
+    "agents": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "passes": 26
+    },
+    "contacts": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "passes": 25
+    },
+    "campaigns": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "passes": 27
+    },
+    "calls": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "passes": 25
+    },
+    "appointments": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "passes": 26
+    },
+    "settings": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "passes": 27
+    },
+    "testchat": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "passes": 25
+    }
+  },
+  "blocking": {},
+  "summary": {
+    "views_audited": 8,
+    "total_violations": 0,
+    "blocking_violations": 0,
+    "incomplete": 8,
+    "rules_passed": 206
+  }
+}
