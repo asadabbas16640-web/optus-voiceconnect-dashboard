@@ -133,7 +133,7 @@ What is not proven, and is not claimed:
 | Secrets in URLs | refused for webhooks |
 | Dependency risk | `pip-audit` clean on `requirements.txt` and `requirements-docker.txt`, `npm audit` clean |
 | Transport | nginx config sends HSTS, CSP and `frame-ancestors 'none'`; HTTPS itself is an owner decision (S3) |
-| Container | `docker compose config` validates; ports bound to loopback only; healthcheck present |
+| Container | `docker compose -f deploy/docker-compose.yml config` exits 0; ports bound to loopback only; healthcheck present. An earlier "exit 1 with a validates-OK message" was the command running from the repo root without `-f`, so compose found no file |
 | Backups | SQLite file on a mounted volume; no off-host backup verified |
 
 ## 7. Branches, commits, pull requests
