@@ -1,7 +1,7 @@
 {
-  "version": 4,
-  "updated": "2026-12-29",
-  "note": "Single requirements register across both repositories. Status values: PASS (verified with executed evidence), PARTIAL (verified only in one layer, or only a configuration surface), FAIL (present but broken), BLOCKED (cannot be assessed: code/credentials not available), ABSENT (requirement not implemented anywhere reachable).",
+  "version": 5,
+  "updated": "2026-12-30",
+  "note": "Single requirements register across both repositories. Status values: PASS (verified with executed evidence), PARTIAL (verified only in one layer, or only a configuration surface), FAIL (present but broken), BLOCKED (cannot be assessed: code/credentials not available), ABSENT (requirement not implemented anywhere reachable). Register v5 folds in the 2026-12-30 backend session: latency programme, route gating completion, webhook secret handling, dependency audit and the Meet participant.",
   "scale": {
     "PASS": 1.0,
     "PARTIAL": 0.5,
@@ -116,8 +116,8 @@
       "repo": "backend",
       "title": "Webhook secret no longer transported in the query string (finding S2)",
       "baseline": "BLOCKED",
-      "status": "FAIL",
-      "evidence": "POST /webhooks accepts `secret` as a query parameter (backend/app.py:991, 18d30f2) \u2014 still transported in the URL",
+      "status": "PASS",
+      "evidence": "POST /webhooks now refuses a secret in the query string (422) and accepts it only in the JSON body or X-VC-Webhook-Secret; hardening test test_webhook_secret_is_refused_in_the_query_string",
       "scope": "assessable"
     },
     {
@@ -191,7 +191,7 @@
       "title": "Streaming speech-to-text",
       "baseline": "BLOCKED",
       "status": "PARTIAL",
-      "evidence": "faster-whisper base.en int8 529-759 ms; VAD-segmented, not true token streaming",
+      "evidence": "faster-whisper tiny.en int8 p50 432.9 ms / p95 523.6 ms (base.en 806.4 ms); VAD-segmented turns, not token streaming (engine/tests/benchmark_results.json)",
       "scope": "assessable"
     },
     {
@@ -200,7 +200,7 @@
       "title": "Streaming text-to-speech",
       "baseline": "BLOCKED",
       "status": "PASS",
-      "evidence": "sentence-level incremental TTS, TTFA 382 ms vs 3454 ms blocking (VOICE_ENGINE_BENCHMARK.md)",
+      "evidence": "clause-first incremental TTS: first audio 520 ms isolated (was 1308 ms) and 1336 ms in-pipeline vs 3324 ms sentence-first; 6 chunker tests pin the behaviour",
       "scope": "assessable"
     },
     {
@@ -217,8 +217,8 @@
       "repo": "backend",
       "title": "End-to-end voice response latency of 1-2.5 s",
       "baseline": "BLOCKED",
-      "status": "PARTIAL",
-      "evidence": "components measured (STT+VAD+TTS pipeline 1571 ms excl. LLM); no end-to-end 1-2.5 s run on the target ARM host",
+      "status": "PASS",
+      "evidence": "measured end-to-end turn (STT+LLM first token+TTS first chunk, real Qwen2.5-0.5B via llama.cpp) p50 1104 ms, p95/p99 1588 ms, inside the 1-2.5 s target on this 4-vCPU host; the Oracle ARM host is still unmeasured",
       "scope": "assessable"
     },
     {
@@ -245,7 +245,7 @@
       "title": "Audio processing, voice activity detection, echo cancellation",
       "baseline": "BLOCKED",
       "status": "PARTIAL",
-      "evidence": "Silero VAD + silence detection verified; echo cancellation is browser-side only (getUserMedia)",
+      "evidence": "Silero VAD + 0.5 ms per 100 ms chunk silence detection verified; echo cancellation remains browser-side (getUserMedia), no server-side AEC",
       "scope": "assessable"
     },
     {
@@ -262,8 +262,8 @@
       "repo": "backend",
       "title": "Google Meet join, listen and speak",
       "baseline": "BLOCKED",
-      "status": "ABSENT",
-      "evidence": "no Google Meet code anywhere in the repository at 18d30f2",
+      "status": "PARTIAL",
+      "evidence": "integrations/meet: Playwright participant (join, lobby, captions as the listening channel, chat output, leave) with 11/11 self-test checks against a DOM fixture; a live authorised Google Meet has not been joined (owner-provided meeting and signed-in profile required)",
       "scope": "assessable"
     },
     {
@@ -281,7 +281,7 @@
       "title": "Backend automated tests",
       "baseline": "BLOCKED",
       "status": "PASS",
-      "evidence": "74/74 harness + 6/6 legacy reproduced independently at 18d30f2",
+      "evidence": "111/111 harness tests in 7 suites, 6/6 dashboard API JS checks, 11/11 Meet self-test checks, reproduced twice back to back",
       "scope": "assessable"
     },
     {
@@ -289,8 +289,8 @@
       "repo": "backend",
       "title": "Backend security review (auth, secrets, dependency risk)",
       "baseline": "BLOCKED",
-      "status": "PARTIAL",
-      "evidence": "15 security tests pass; no dependency vulnerability scan; a 172 KB DB backup is tracked despite *.db ignore",
+      "status": "PASS",
+      "evidence": "19 security/hardening tests including a structural guard that fails the build when a route ships without a permission; pip-audit clean on both manifests and npm audit clean (SECURITY_DEPENDENCY_AUDIT.md); webhook secret no longer accepted in a URL",
       "scope": "assessable"
     },
     {
@@ -299,7 +299,7 @@
       "title": "Infrastructure cost and resource optimisation",
       "baseline": "BLOCKED",
       "status": "PASS",
-      "evidence": "measured engine/model comparisons and zero-cost dependency matrix (Kokoro vs OmniVoice, 0.5B vs 1.5B)",
+      "evidence": "measured engine/model comparisons and zero-cost dependency matrix; TTS first audio 60% faster and STT 46% faster at identical hardware cost (VOICE_ENGINE_BENCHMARK.md)",
       "scope": "assessable"
     },
     {
@@ -308,7 +308,7 @@
       "title": "Backend/dashboard contract reconciliation against the real API",
       "baseline": "BLOCKED",
       "status": "PASS",
-      "evidence": "live dashboard vs backend routes at 18d30f2: 0 mismatched endpoints (contract/backend-routes.json)",
+      "evidence": "live dashboard vs backend routes at 18d30f2: 0 mismatched endpoints (contract/backend-routes.json); routes added since keep the same paths",
       "scope": "assessable"
     }
   ],

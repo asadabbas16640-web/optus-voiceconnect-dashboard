@@ -1,3 +1,8 @@
+> **2026-12-30 update.** A full completion session followed this handover. See
+> `FINAL_ACCEPTANCE_REPORT.md` for the measured results, the register at v5 (88.6 %),
+> backend PR `asads046-cell/optus-voiceconnect#2` and the remaining owner-only actions.
+> The sections below describe the state before that session and remain accurate for it.
+
 # OpenHands handover — OPTUS VoiceConnect
 
 Prepared 2026-12-29 from verified evidence only. Anything that could not be verified is listed as
